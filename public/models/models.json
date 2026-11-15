@@ -1,0 +1,705 @@
+{
+  "format": "gaussian-splat",
+  "bytesPerSplat": 32,
+  "sourceUpAxis": "Z",
+  "dreiRotation": [
+    1.5707963267948966,
+    0,
+    0
+  ],
+  "coordinates": "Independently normalized component-local coordinates; not an assembled scene.",
+  "totalSplats": 912064,
+  "totalBytes": 29186048,
+  "models": [
+    {
+      "id": "object_0",
+      "index": 0,
+      "name": "Conveyor belt",
+      "src": "/models/object_0.splat",
+      "previewSrc": "/models/object_0.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 30096,
+      "bytes": 963072,
+      "sourceFile": "object_0.ply",
+      "sourceSha256": "2d8585be8e92bf405d72dbe63354c7e89f0cdbd2fa9cd79c9f76e2ae690c16f5",
+      "bounds": {
+        "min": [
+          -0.4975293,
+          -0.2378933,
+          -0.195776
+        ],
+        "max": [
+          0.4974084,
+          0.2385179,
+          0.1921501
+        ],
+        "size": [
+          0.9949377,
+          0.4764113,
+          0.3879261
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.4975293,
+          -0.195776,
+          -0.2385179
+        ],
+        "max": [
+          0.4974084,
+          0.1921501,
+          0.2378933
+        ],
+        "size": [
+          0.9949377,
+          0.3879261,
+          0.4764113
+        ]
+      }
+    },
+    {
+      "id": "object_1",
+      "index": 1,
+      "name": "Guided conveyor",
+      "src": "/models/object_1.splat",
+      "previewSrc": "/models/object_1.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 34852,
+      "bytes": 1115264,
+      "sourceFile": "object_1.ply",
+      "sourceSha256": "98301858210dd3e57e05a713be89720742a2d38c45f4e660ddd824d741b139d3",
+      "bounds": {
+        "min": [
+          -0.4973473,
+          -0.1899124,
+          -0.1949039
+        ],
+        "max": [
+          0.4971007,
+          0.1901689,
+          0.1873796
+        ],
+        "size": [
+          0.9944479,
+          0.3800812,
+          0.3822835
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.4973473,
+          -0.1949039,
+          -0.1901689
+        ],
+        "max": [
+          0.4971007,
+          0.1873796,
+          0.1899124
+        ],
+        "size": [
+          0.9944479,
+          0.3822835,
+          0.3800812
+        ]
+      }
+    },
+    {
+      "id": "object_2",
+      "index": 2,
+      "name": "Motor & gearbox",
+      "src": "/models/object_2.splat",
+      "previewSrc": "/models/object_2.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 58188,
+      "bytes": 1862016,
+      "sourceFile": "object_2.ply",
+      "sourceSha256": "f9b8651569e1b86cf892283097e1e28f0edeefc22e2505f2076d8c77f89848c3",
+      "bounds": {
+        "min": [
+          -0.2091679,
+          -0.4972426,
+          -0.2380173
+        ],
+        "max": [
+          0.2063092,
+          0.4987752,
+          0.2355043
+        ],
+        "size": [
+          0.4154771,
+          0.9960178,
+          0.4735216
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.2091679,
+          -0.2380173,
+          -0.4987752
+        ],
+        "max": [
+          0.2063092,
+          0.2355043,
+          0.4972426
+        ],
+        "size": [
+          0.4154771,
+          0.4735216,
+          0.9960178
+        ]
+      }
+    },
+    {
+      "id": "object_3",
+      "index": 3,
+      "name": "Status tower light",
+      "src": "/models/object_3.splat",
+      "previewSrc": "/models/object_3.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 50344,
+      "bytes": 1611008,
+      "sourceFile": "object_3.ply",
+      "sourceSha256": "b386d4b1ee0ff5be83fbd57c981f8cdb8948a9f4ba8ae7a305eff63a8bf18644",
+      "bounds": {
+        "min": [
+          -0.160481,
+          -0.1613231,
+          -0.5009998
+        ],
+        "max": [
+          0.1602743,
+          0.161175,
+          0.498921
+        ],
+        "size": [
+          0.3207553,
+          0.3224981,
+          0.9999208
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.160481,
+          -0.5009998,
+          -0.161175
+        ],
+        "max": [
+          0.1602743,
+          0.498921,
+          0.1613231
+        ],
+        "size": [
+          0.3207553,
+          0.9999208,
+          0.3224981
+        ]
+      }
+    },
+    {
+      "id": "object_4",
+      "index": 4,
+      "name": "Sorting gate",
+      "src": "/models/object_4.splat",
+      "previewSrc": "/models/object_4.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 27436,
+      "bytes": 877952,
+      "sourceFile": "object_4.ply",
+      "sourceSha256": "5bef868f3935217ba5c7f02e7f3fbb3c7cea12d5b8d0a2f3e00ee39e1e2d2330",
+      "bounds": {
+        "min": [
+          -0.1299126,
+          -0.4969164,
+          -0.2587471
+        ],
+        "max": [
+          0.1292759,
+          0.4981804,
+          0.2544915
+        ],
+        "size": [
+          0.2591885,
+          0.9950969,
+          0.5132386
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.1299126,
+          -0.2587471,
+          -0.4981804
+        ],
+        "max": [
+          0.1292759,
+          0.2544915,
+          0.4969164
+        ],
+        "size": [
+          0.2591885,
+          0.5132386,
+          0.9950969
+        ]
+      }
+    },
+    {
+      "id": "object_5",
+      "index": 5,
+      "name": "Inspection camera",
+      "src": "/models/object_5.splat",
+      "previewSrc": "/models/object_5.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 25276,
+      "bytes": 808832,
+      "sourceFile": "object_5.ply",
+      "sourceSha256": "e1064df2d2f50af53f458c8fbaf42bd70f467bec3a36567c80eabb6199a36adc",
+      "bounds": {
+        "min": [
+          -0.1440973,
+          -0.3071383,
+          -0.5009575
+        ],
+        "max": [
+          0.1445784,
+          0.2956156,
+          0.4954576
+        ],
+        "size": [
+          0.2886757,
+          0.6027538,
+          0.9964151
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.1440973,
+          -0.5009575,
+          -0.2956156
+        ],
+        "max": [
+          0.1445784,
+          0.4954576,
+          0.3071383
+        ],
+        "size": [
+          0.2886757,
+          0.9964151,
+          0.6027538
+        ]
+      }
+    },
+    {
+      "id": "object_6",
+      "index": 6,
+      "name": "Controller enclosure",
+      "src": "/models/object_6.splat",
+      "previewSrc": "/models/object_6.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 98344,
+      "bytes": 3147008,
+      "sourceFile": "object_6.ply",
+      "sourceSha256": "06f6acfc917bb50d3bdb63bf63b2594ce8f50228e5e55d70e91626240c552564",
+      "bounds": {
+        "min": [
+          -0.4967569,
+          -0.1846326,
+          -0.383268
+        ],
+        "max": [
+          0.4968507,
+          0.1846632,
+          0.3788347
+        ],
+        "size": [
+          0.9936076,
+          0.3692959,
+          0.7621027
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.4967569,
+          -0.383268,
+          -0.1846632
+        ],
+        "max": [
+          0.4968507,
+          0.3788347,
+          0.1846326
+        ],
+        "size": [
+          0.9936076,
+          0.7621027,
+          0.3692959
+        ]
+      }
+    },
+    {
+      "id": "object_7",
+      "index": 7,
+      "name": "Emergency stop",
+      "src": "/models/object_7.splat",
+      "previewSrc": "/models/object_7.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 161188,
+      "bytes": 5158016,
+      "sourceFile": "object_7.ply",
+      "sourceSha256": "ba43f520ee6b5c8407224b29788b24869ae5c4e2b3db46ebba1a36e8c836a7fb",
+      "bounds": {
+        "min": [
+          -0.4596762,
+          -0.4941614,
+          -0.4356435
+        ],
+        "max": [
+          0.4729967,
+          0.4938653,
+          0.4297768
+        ],
+        "size": [
+          0.9326729,
+          0.9880267,
+          0.8654204
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.4596762,
+          -0.4356435,
+          -0.4938653
+        ],
+        "max": [
+          0.4729967,
+          0.4297768,
+          0.4941614
+        ],
+        "size": [
+          0.9326729,
+          0.8654204,
+          0.9880267
+        ]
+      }
+    },
+    {
+      "id": "object_8",
+      "index": 8,
+      "name": "Conveyor roller",
+      "src": "/models/object_8.splat",
+      "previewSrc": "/models/object_8.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 20580,
+      "bytes": 658560,
+      "sourceFile": "object_8.ply",
+      "sourceSha256": "4cf4b536974775a656f5eaa1570a6620c2ae0993a60e925ec3b7f5aa127b3ae1",
+      "bounds": {
+        "min": [
+          -0.4981325,
+          -0.1104857,
+          -0.1163825
+        ],
+        "max": [
+          0.4981993,
+          0.1090966,
+          0.1212004
+        ],
+        "size": [
+          0.9963318,
+          0.2195823,
+          0.2375829
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.4981325,
+          -0.1163825,
+          -0.1090966
+        ],
+        "max": [
+          0.4981993,
+          0.1212004,
+          0.1104857
+        ],
+        "size": [
+          0.9963318,
+          0.2375829,
+          0.2195823
+        ]
+      }
+    },
+    {
+      "id": "object_9",
+      "index": 9,
+      "name": "Support frame",
+      "src": "/models/object_9.splat",
+      "previewSrc": "/models/object_9.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 44536,
+      "bytes": 1425152,
+      "sourceFile": "object_9.ply",
+      "sourceSha256": "5430e35d2bd4969bfd732d31b2439cb4a0ca067787c408d1b97262e1baced23a",
+      "bounds": {
+        "min": [
+          -0.428454,
+          -0.1114258,
+          -0.5001072
+        ],
+        "max": [
+          0.4296724,
+          0.111238,
+          0.4985903
+        ],
+        "size": [
+          0.8581264,
+          0.2226638,
+          0.9986975
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.428454,
+          -0.5001072,
+          -0.111238
+        ],
+        "max": [
+          0.4296724,
+          0.4985903,
+          0.1114258
+        ],
+        "size": [
+          0.8581264,
+          0.9986975,
+          0.2226638
+        ]
+      }
+    },
+    {
+      "id": "object_10",
+      "index": 10,
+      "name": "Safety barrier",
+      "src": "/models/object_10.splat",
+      "previewSrc": "/models/object_10.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 14892,
+      "bytes": 476544,
+      "sourceFile": "object_10.ply",
+      "sourceSha256": "61d3f856dd891d38829cc6cf97645dac9068e3b143d309be9bfa73f22d195270",
+      "bounds": {
+        "min": [
+          -0.4984005,
+          -0.0523667,
+          -0.2549833
+        ],
+        "max": [
+          0.4983097,
+          0.052301,
+          0.2516597
+        ],
+        "size": [
+          0.9967102,
+          0.1046677,
+          0.506643
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.4984005,
+          -0.2549833,
+          -0.052301
+        ],
+        "max": [
+          0.4983097,
+          0.2516597,
+          0.0523667
+        ],
+        "size": [
+          0.9967102,
+          0.506643,
+          0.1046677
+        ]
+      }
+    },
+    {
+      "id": "object_11",
+      "index": 11,
+      "name": "Good product box",
+      "src": "/models/object_11.splat",
+      "previewSrc": "/models/object_11.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 112512,
+      "bytes": 3600384,
+      "sourceFile": "object_11.ply",
+      "sourceSha256": "ad3f2cd79b9cd5e9ee53668b6d5adf46b301ff9360aaab4d9c0255bb18a91139",
+      "bounds": {
+        "min": [
+          -0.4917936,
+          -0.3599642,
+          -0.3352582
+        ],
+        "max": [
+          0.4908144,
+          0.3599026,
+          0.3275626
+        ],
+        "size": [
+          0.982608,
+          0.7198667,
+          0.6628209
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.4917936,
+          -0.3352582,
+          -0.3599026
+        ],
+        "max": [
+          0.4908144,
+          0.3275626,
+          0.3599642
+        ],
+        "size": [
+          0.982608,
+          0.6628209,
+          0.7198667
+        ]
+      }
+    },
+    {
+      "id": "object_12",
+      "index": 12,
+      "name": "Defective product box",
+      "src": "/models/object_12.splat",
+      "previewSrc": "/models/object_12.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 98688,
+      "bytes": 3158016,
+      "sourceFile": "object_12.ply",
+      "sourceSha256": "36e25bc36e9ddd47b8976bba0ae07bc7195c52cd2a8aee3c9173f328f65b0ad4",
+      "bounds": {
+        "min": [
+          -0.4953087,
+          -0.3154249,
+          -0.3144377
+        ],
+        "max": [
+          0.4945648,
+          0.3160668,
+          0.3142138
+        ],
+        "size": [
+          0.9898735,
+          0.6314917,
+          0.6286515
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.4953087,
+          -0.3144377,
+          -0.3160668
+        ],
+        "max": [
+          0.4945648,
+          0.3142138,
+          0.3154249
+        ],
+        "size": [
+          0.9898735,
+          0.6286515,
+          0.6314917
+        ]
+      }
+    },
+    {
+      "id": "object_13",
+      "index": 13,
+      "name": "Accepted-product bin",
+      "src": "/models/object_13.splat",
+      "previewSrc": "/models/object_13.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 30296,
+      "bytes": 969472,
+      "sourceFile": "object_13.ply",
+      "sourceSha256": "a047cc03c7e7f82a4d1a201524bd85c5020ecf4c8b17c3ba66a13ea7a7e279dc",
+      "bounds": {
+        "min": [
+          -0.2390743,
+          -0.2384958,
+          -0.1804446
+        ],
+        "max": [
+          0.2393335,
+          0.2379207,
+          0.1779503
+        ],
+        "size": [
+          0.4784078,
+          0.4764165,
+          0.3583949
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.2390743,
+          -0.1804446,
+          -0.2379207
+        ],
+        "max": [
+          0.2393335,
+          0.1779503,
+          0.2384958
+        ],
+        "size": [
+          0.4784078,
+          0.3583949,
+          0.4764165
+        ]
+      }
+    },
+    {
+      "id": "object_14",
+      "index": 14,
+      "name": "Rejected-product bin",
+      "src": "/models/object_14.splat",
+      "previewSrc": "/models/object_14.preview.splat",
+      "previewSplats": 6000,
+      "splatCount": 104836,
+      "bytes": 3354752,
+      "sourceFile": "object_14.ply",
+      "sourceSha256": "ee44b47be7a526076fff1ef4ae3f97aa6543cde9da5473674000076b7452cb1b",
+      "bounds": {
+        "min": [
+          -0.4922294,
+          -0.4811219,
+          -0.3417928
+        ],
+        "max": [
+          0.4936746,
+          0.4709762,
+          0.3403727
+        ],
+        "size": [
+          0.985904,
+          0.9520981,
+          0.6821655
+        ]
+      },
+      "worldBounds": {
+        "min": [
+          -0.4922294,
+          -0.3417928,
+          -0.4709762
+        ],
+        "max": [
+          0.4936746,
+          0.3403727,
+          0.4811219
+        ],
+        "size": [
+          0.985904,
+          0.6821655,
+          0.9520981
+        ]
+      }
+    }
+  ]
+}

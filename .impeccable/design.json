@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-15T13:57:21.111418+00:00",
+  "title": "Design System: FactoryMind",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Charcoal canvas",
+        "tonalRamp": [
+          "oklch(15.00% 0.0075 229.34)",
+          "oklch(26.43% 0.0075 229.34)",
+          "oklch(37.86% 0.0075 229.34)",
+          "oklch(49.29% 0.0075 229.34)",
+          "oklch(60.71% 0.0075 229.34)",
+          "oklch(72.14% 0.0075 229.34)",
+          "oklch(83.57% 0.0075 229.34)",
+          "oklch(95.00% 0.0075 229.34)"
+        ]
+      },
+      "navigation": {
+        "role": "neutral",
+        "displayName": "Navigation charcoal",
+        "tonalRamp": [
+          "oklch(15.00% 0.0073 229.25)",
+          "oklch(26.43% 0.0073 229.25)",
+          "oklch(37.86% 0.0073 229.25)",
+          "oklch(49.29% 0.0073 229.25)",
+          "oklch(60.71% 0.0073 229.25)",
+          "oklch(72.14% 0.0073 229.25)",
+          "oklch(83.57% 0.0073 229.25)",
+          "oklch(95.00% 0.0073 229.25)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel charcoal",
+        "tonalRamp": [
+          "oklch(15.00% 0.0095 234.21)",
+          "oklch(26.43% 0.0095 234.21)",
+          "oklch(37.86% 0.0095 234.21)",
+          "oklch(49.29% 0.0095 234.21)",
+          "oklch(60.71% 0.0095 234.21)",
+          "oklch(72.14% 0.0095 234.21)",
+          "oklch(83.57% 0.0095 234.21)",
+          "oklch(95.00% 0.0095 234.21)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Off-white text",
+        "tonalRamp": [
+          "oklch(15.00% 0.0029 128.49)",
+          "oklch(26.43% 0.0029 128.49)",
+          "oklch(37.86% 0.0029 128.49)",
+          "oklch(49.29% 0.0029 128.49)",
+          "oklch(60.71% 0.0029 128.49)",
+          "oklch(72.14% 0.0029 128.49)",
+          "oklch(83.57% 0.0029 128.49)",
+          "oklch(95.00% 0.0029 128.49)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted slate",
+        "tonalRamp": [
+          "oklch(15.00% 0.0122 226.09)",
+          "oklch(26.43% 0.0122 226.09)",
+          "oklch(37.86% 0.0122 226.09)",
+          "oklch(49.29% 0.0122 226.09)",
+          "oklch(60.71% 0.0122 226.09)",
+          "oklch(72.14% 0.0122 226.09)",
+          "oklch(83.57% 0.0122 226.09)",
+          "oklch(95.00% 0.0122 226.09)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Quiet white border",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 89.88)",
+          "oklch(26.43% 0.0000 89.88)",
+          "oklch(37.86% 0.0000 89.88)",
+          "oklch(49.29% 0.0000 89.88)",
+          "oklch(60.71% 0.0000 89.88)",
+          "oklch(72.14% 0.0000 89.88)",
+          "oklch(83.57% 0.0000 89.88)",
+          "oklch(95.00% 0.0000 89.88)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Copper accent",
+        "tonalRamp": [
+          "oklch(15.00% 0.1121 42.31)",
+          "oklch(26.43% 0.1121 42.31)",
+          "oklch(37.86% 0.1121 42.31)",
+          "oklch(49.29% 0.1121 42.31)",
+          "oklch(60.71% 0.1121 42.31)",
+          "oklch(72.14% 0.1121 42.31)",
+          "oklch(83.57% 0.1121 42.31)",
+          "oklch(95.00% 0.1121 42.31)"
+        ]
+      },
+      "action-copper": {
+        "role": "primary",
+        "displayName": "Action copper",
+        "tonalRamp": [
+          "oklch(15.00% 0.1029 44.41)",
+          "oklch(26.43% 0.1029 44.41)",
+          "oklch(37.86% 0.1029 44.41)",
+          "oklch(49.29% 0.1029 44.41)",
+          "oklch(60.71% 0.1029 44.41)",
+          "oklch(72.14% 0.1029 44.41)",
+          "oklch(83.57% 0.1029 44.41)",
+          "oklch(95.00% 0.1029 44.41)"
+        ]
+      },
+      "healthy-sage": {
+        "role": "secondary",
+        "displayName": "Healthy sage",
+        "tonalRamp": [
+          "oklch(15.00% 0.0424 152.91)",
+          "oklch(26.43% 0.0424 152.91)",
+          "oklch(37.86% 0.0424 152.91)",
+          "oklch(49.29% 0.0424 152.91)",
+          "oklch(60.71% 0.0424 152.91)",
+          "oklch(72.14% 0.0424 152.91)",
+          "oklch(83.57% 0.0424 152.91)",
+          "oklch(95.00% 0.0424 152.91)"
+        ]
+      },
+      "approval-sage": {
+        "role": "secondary",
+        "displayName": "Approval sage",
+        "tonalRamp": [
+          "oklch(15.00% 0.0242 139.44)",
+          "oklch(26.43% 0.0242 139.44)",
+          "oklch(37.86% 0.0242 139.44)",
+          "oklch(49.29% 0.0242 139.44)",
+          "oklch(60.71% 0.0242 139.44)",
+          "oklch(72.14% 0.0242 139.44)",
+          "oklch(83.57% 0.0242 139.44)",
+          "oklch(95.00% 0.0242 139.44)"
+        ]
+      },
+      "warning-amber": {
+        "role": "tertiary",
+        "displayName": "Warning amber",
+        "tonalRamp": [
+          "oklch(15.00% 0.1100 71.70)",
+          "oklch(26.43% 0.1100 71.70)",
+          "oklch(37.86% 0.1100 71.70)",
+          "oklch(49.29% 0.1100 71.70)",
+          "oklch(60.71% 0.1100 71.70)",
+          "oklch(72.14% 0.1100 71.70)",
+          "oklch(83.57% 0.1100 71.70)",
+          "oklch(95.00% 0.1100 71.70)"
+        ]
+      },
+      "button-surface": {
+        "role": "neutral",
+        "displayName": "Button charcoal",
+        "tonalRamp": [
+          "oklch(15.00% 0.0103 229.34)",
+          "oklch(26.43% 0.0103 229.34)",
+          "oklch(37.86% 0.0103 229.34)",
+          "oklch(49.29% 0.0103 229.34)",
+          "oklch(60.71% 0.0103 229.34)",
+          "oklch(72.14% 0.0103 229.34)",
+          "oklch(83.57% 0.0103 229.34)",
+          "oklch(95.00% 0.0103 229.34)"
+        ]
+      },
+      "button-hover": {
+        "role": "neutral",
+        "displayName": "Raised button charcoal",
+        "tonalRamp": [
+          "oklch(15.00% 0.0121 232.84)",
+          "oklch(26.43% 0.0121 232.84)",
+          "oklch(37.86% 0.0121 232.84)",
+          "oklch(49.29% 0.0121 232.84)",
+          "oklch(60.71% 0.0121 232.84)",
+          "oklch(72.14% 0.0121 232.84)",
+          "oklch(83.57% 0.0121 232.84)",
+          "oklch(95.00% 0.0121 232.84)"
+        ]
+      },
+      "button-text": {
+        "role": "neutral",
+        "displayName": "Button text",
+        "tonalRamp": [
+          "oklch(15.00% 0.0051 164.99)",
+          "oklch(26.43% 0.0051 164.99)",
+          "oklch(37.86% 0.0051 164.99)",
+          "oklch(49.29% 0.0051 164.99)",
+          "oklch(60.71% 0.0051 164.99)",
+          "oklch(72.14% 0.0051 164.99)",
+          "oklch(83.57% 0.0051 164.99)",
+          "oklch(95.00% 0.0051 164.99)"
+        ]
+      },
+      "copper-ink": {
+        "role": "neutral",
+        "displayName": "Copper button ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0080 84.59)",
+          "oklch(26.43% 0.0080 84.59)",
+          "oklch(37.86% 0.0080 84.59)",
+          "oklch(49.29% 0.0080 84.59)",
+          "oklch(60.71% 0.0080 84.59)",
+          "oklch(72.14% 0.0080 84.59)",
+          "oklch(83.57% 0.0080 84.59)",
+          "oklch(95.00% 0.0080 84.59)"
+        ]
+      },
+      "sage-ink": {
+        "role": "neutral",
+        "displayName": "Sage button ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0179 158.58)",
+          "oklch(26.43% 0.0179 158.58)",
+          "oklch(37.86% 0.0179 158.58)",
+          "oklch(49.29% 0.0179 158.58)",
+          "oklch(60.71% 0.0179 158.58)",
+          "oklch(72.14% 0.0179 158.58)",
+          "oklch(83.57% 0.0179 158.58)",
+          "oklch(95.00% 0.0179 158.58)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Page heading",
+        "purpose": "Primary desktop page title; responsive overrides contract it on smaller viewports."
+      },
+      "metric": {
+        "displayName": "Metric reading",
+        "purpose": "Primary production count and yield; use tabular numerals."
+      },
+      "title": {
+        "displayName": "Panel title",
+        "purpose": "Compact title in the heading of an instrument panel."
+      },
+      "body": {
+        "displayName": "Description body",
+        "purpose": "Asset descriptions use this readable body role."
+      },
+      "button": {
+        "displayName": "Button label",
+        "purpose": "Default desktop action label."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 24px 80px #0007",
+        "purpose": "Diffuse separation for the modal dialog."
+      },
+      {
+        "name": "expanded-scene",
+        "value": "0 0 0 100vmax #070a0de8",
+        "purpose": "Darken the surrounding viewport during scene expansion."
+      },
+      {
+        "name": "connection-halo",
+        "value": "0 0 0 3px #9ebaa609",
+        "purpose": "Faint halo around the simulation-mode indicator."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "background .18s, color .18s, border-color .18s, opacity .18s",
+        "purpose": "Enabled button-state transitions; disabled under reduced-motion preference."
+      },
+      {
+        "name": "meter-width",
+        "value": "width .8s",
+        "purpose": "Smooth changing telemetry meter lengths; disabled under reduced-motion preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-desktop-min",
+        "value": "1600px"
+      },
+      {
+        "name": "compact-desktop-max",
+        "value": "1200px"
+      },
+      {
+        "name": "icon-navigation-max",
+        "value": "1000px"
+      },
+      {
+        "name": "stacked-layout-max",
+        "value": "760px"
+      },
+      {
+        "name": "narrow-mobile-max",
+        "value": "430px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Default button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Compact default control for healthy-line playback and general actions.",
+      "html": "<button class=\"ds-button-default\">Pause line</button>",
+      "css": ".ds-button-default{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid #ffffff13;border-radius:6px;padding:9px 12px;background:#1f2528;color:#d1d5d3;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,border-color .18s,opacity .18s;font-family:'DM Sans Variable',system-ui,sans-serif;}.ds-button-default:hover:not(:disabled){background:#293034;filter:brightness(1.12);}.ds-button-default:focus-visible{outline:2px solid var(--accent,#dc8968);outline-offset:4px;}.ds-button-default:disabled{opacity:.42;cursor:not-allowed;}@media(prefers-reduced-motion:reduce){.ds-button-default{transition:none;}}"
+    },
+    {
+      "name": "Scenario button",
+      "kind": "button",
+      "refersTo": "button-scenario",
+      "description": "Copper action used to trigger the overload demonstration.",
+      "html": "<button class=\"ds-button-scenario\">Simulate overload</button>",
+      "css": ".ds-button-scenario{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid #ffffff13;border-radius:6px;padding:9px 12px;background:#1f2528;color:#d1d5d3;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,border-color .18s,opacity .18s;font-family:'DM Sans Variable',system-ui,sans-serif;background:#d78c6b;color:#211f1b;border-color:#d78c6b;font-weight:650;}.ds-button-scenario:hover:not(:disabled){filter:brightness(1.12);}.ds-button-scenario:focus-visible{outline:2px solid var(--accent,#dc8968);outline-offset:4px;}.ds-button-scenario:disabled{opacity:.42;cursor:not-allowed;}@media(prefers-reduced-motion:reduce){.ds-button-scenario{transition:none;}}"
+    },
+    {
+      "name": "Approval button",
+      "kind": "button",
+      "refersTo": "button-approval",
+      "description": "Pale sage action for fault clearance or the subsequent approved restart.",
+      "html": "<button class=\"ds-button-approval\">Approve restart</button>",
+      "css": ".ds-button-approval{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid #ffffff13;border-radius:6px;padding:9px 12px;background:#1f2528;color:#d1d5d3;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,border-color .18s,opacity .18s;font-family:'DM Sans Variable',system-ui,sans-serif;background:#c7d3c4;color:#1e2822;border-color:#c7d3c4;}.ds-button-approval:hover:not(:disabled){filter:brightness(1.12);}.ds-button-approval:focus-visible{outline:2px solid var(--accent,#dc8968);outline-offset:4px;}.ds-button-approval:disabled{opacity:.42;cursor:not-allowed;}@media(prefers-reduced-motion:reduce){.ds-button-approval{transition:none;}}"
+    },
+    {
+      "name": "Playback select",
+      "kind": "input",
+      "description": "Native speed selector from Preferences.",
+      "html": "<label class=\"ds-speed-label\">Simulation speed <select class=\"ds-speed-select\" aria-label=\"Simulation speed\"><option>0.5\u00d7</option><option selected>1\u00d7 Normal</option><option>1.5\u00d7</option><option>2\u00d7</option></select></label>",
+      "css": ".ds-speed-label{display:flex;align-items:center;justify-content:space-between;gap:15px;color:#e6e7e5;font-size:12px;font-family:'DM Sans Variable',system-ui,sans-serif;}.ds-speed-select{background:#242e33;border:1px solid #ffffff18;color:#d9dedb;padding:8px;border-radius:5px;font-size:11px;font-family:'DM Sans Variable',system-ui,sans-serif;}.ds-speed-select:focus-visible{outline:2px solid var(--accent,#dc8968);outline-offset:4px;}"
+    },
+    {
+      "name": "Station-label checkbox",
+      "kind": "input",
+      "description": "Native checkbox from Preferences.",
+      "html": "<label class=\"ds-label-toggle\">Station labels <input class=\"ds-label-check\" type=\"checkbox\" checked></label>",
+      "css": ".ds-label-toggle{display:flex;align-items:center;justify-content:space-between;gap:15px;color:#e6e7e5;font-size:12px;font-family:'DM Sans Variable',system-ui,sans-serif;}.ds-label-check{accent-color:#d59a76;width:16px;height:16px;}.ds-label-check:focus-visible{outline:2px solid var(--accent,#dc8968);outline-offset:4px;}"
+    },
+    {
+      "name": "Active navigation",
+      "kind": "nav",
+      "refersTo": "navigation-item",
+      "description": "Selected destination with a copper surface and sidebar-edge indicator.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-nav-item\" aria-current=\"page\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1\"/></svg>Overview</button></nav>",
+      "css": ".ds-nav{position:relative;background:#15191b;padding:0 18px;}.ds-nav-item{border:0;display:flex;gap:11px;align-items:center;text-align:left;width:100%;border-radius:6px;padding:12px;font-size:12px;background:#d8886715;color:#e5a187;cursor:pointer;font-family:'DM Sans Variable',system-ui,sans-serif;}.ds-nav-item:before{position:absolute;left:0;height:19px;width:2px;background:var(--accent,#dc8968);content:\"\";}.ds-nav-item:hover{background:#ffffff06;filter:brightness(1.12);}.ds-nav-item:focus-visible{outline:2px solid var(--accent,#dc8968);outline-offset:4px;}"
+    },
+    {
+      "name": "Machine status pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "State is expressed as both a dot and readable text.",
+      "html": "<span class=\"ds-status-pill\"><i aria-hidden=\"true\"></i>Running</span>",
+      "css": ".ds-status-pill{display:inline-flex;align-items:center;gap:5px;font-size:8px;border-radius:4px;padding:5px 6px;border:1px solid #8baa8a20;background:#8baa8a08;color:#a8c2ae;font-family:'DM Sans Variable',system-ui,sans-serif;}.ds-status-pill i{height:4px;width:4px;border-radius:50%;background:currentColor;}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Quiet reusable frame around a dashboard instrument.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-heading\"><h2>Machine telemetry</h2></div><p class=\"ds-panel-content\">Simulated motor current and vibration.</p></section>",
+      "css": ".ds-panel{border:1px solid var(--line,#ffffff0c);background:var(--panel,#171c1f);border-radius:var(--radius,10px);overflow:hidden;color:#e6e7e5;font-family:'DM Sans Variable',system-ui,sans-serif;}.ds-panel-heading{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line,#ffffff0c);min-height:53px;padding:13px 18px;gap:10px;}.ds-panel-heading h2{font-size:12px;font-weight:500;margin:0;white-space:nowrap;}.ds-panel-content{padding:18px;margin:0;font-size:11px;color:#929da2;}"
+    },
+    {
+      "name": "Metric card",
+      "kind": "card",
+      "description": "Tonal metric container with a stable numeric reading.",
+      "html": "<section class=\"ds-metric\"><div class=\"ds-metric-label\">Units produced</div><div class=\"ds-metric-value\">1,248 <span>units</span></div><div class=\"ds-metric-foot\">Demo shift</div></section>",
+      "css": ".ds-metric{border:1px solid var(--line,#ffffff0c);background:linear-gradient(120deg,#1b2023,#181d20);border-radius:var(--radius,10px);padding:17px 17px 16px;min-width:0;color:#e6e7e5;font-family:'DM Sans Variable',system-ui,sans-serif;}.ds-metric-label{font-size:10px;color:#939b9f;}.ds-metric-value{font-family:\"Manrope Variable\",sans-serif;font-size:28px;font-weight:550;letter-spacing:-.8px;display:flex;align-items:baseline;gap:6px;line-height:1;margin:19px 0 15px;font-variant-numeric:tabular-nums;}.ds-metric-value span{font-family:\"DM Sans Variable\",sans-serif;font-size:11px;letter-spacing:0;color:#7d888d;font-weight:400;}.ds-metric-foot{font-size:9px;color:#93a0a5;}"
+    },
+    {
+      "name": "Selected station",
+      "kind": "custom",
+      "description": "Local station selection uses a copper bottom edge and numbered plate.",
+      "html": "<button class=\"ds-station\"><span class=\"ds-station-number\">01</span><span class=\"ds-station-copy\">Motor &amp; conveyor<small><i aria-hidden=\"true\"></i>Operational</small></span></button>",
+      "css": ".ds-station{display:flex;align-items:center;gap:11px;background:#da956e05;border:0;padding:17px 19px;text-align:left;position:relative;cursor:pointer;font-family:'DM Sans Variable',system-ui,sans-serif;}.ds-station:after{content:\"\";position:absolute;bottom:0;left:18px;right:18px;height:2px;background:#d99b78;}.ds-station-number{width:29px;height:29px;border:1px solid #d49b7d20;border-radius:6px;display:grid;place-items:center;font-size:10px;color:#d49b7d;background:#d49b7d07;}.ds-station-copy{font-size:10px;color:#c9d0cf;}.ds-station-copy small{font-size:8px;display:flex;align-items:center;gap:5px;margin-top:5px;color:#a0afaa;}.ds-station-copy i{height:5px;width:5px;border-radius:50%;background:#a5c6ad;}.ds-station:hover{filter:brightness(1.12);}.ds-station:focus-visible{outline:2px solid var(--accent,#dc8968);outline-offset:4px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Industrial control room",
+    "overview": "FactoryMind presents the production line as a working instrument. The dark charcoal shell recedes behind the scene, clear machine state, compact readings, and direct controls. Warm copper identifies interaction and selection; sage and amber communicate operation and attention.\n\nThe implemented system uses softly rounded panels, quiet hairline borders, restrained gradients, and a rendered factory as its main visual material. Manrope brings structure to page titles and numbers while DM Sans carries controls and operational detail. This document records the current code; its metaphor is descriptive rather than a new brand commitment.",
+    "keyCharacteristics": [
+      "Charcoal surfaces with tonal separation and quiet borders.",
+      "Copper interaction, sage operation, and amber warning states.",
+      "Compact instrument panels surrounding an interactive 3D scene.",
+      "Tabular numbers and direct, state-dependent controls."
+    ],
+    "rules": [
+      {
+        "name": "The State Pairing Rule",
+        "body": "Pair state color with a readable word or event description. Running, paused, fault, and restart-ready states cannot be communicated by a colored dot alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stable Reading Rule",
+        "body": "Use tabular numerals for changing metrics, telemetry readings, elapsed time, and report timestamps so updates do not shift the reading column.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tonal Depth Rule",
+        "body": "Use surface tone and a quiet border for ordinary panels. Reserve strong overlay separation for dialogs and expanded scene mode.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use copper for local interaction and selection, with sage and amber reserved for meaningful operational states.",
+      "**Do** pair status colors with words and keep changing readings aligned with tabular numerals.",
+      "**Do** preserve the quiet panel frame around the 3D content and use tonal depth for ordinary surfaces.",
+      "**Do** retain explicit keyboard focus and accessible labels when navigation contracts to icons."
+    ],
+    "donts": [
+      "**Don't** merge fault clearance and restart approval into one control.",
+      "**Don't** use a healthy-state color as proof of hardware connectivity or real command execution.",
+      "**Don't** treat the current tiny metadata or uppercase eyebrows as requirements for future components.",
+      "**Don't** apply dialog shadows to ordinary dashboard cards."
+    ]
+  }
+}
