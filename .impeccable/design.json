@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-15T13:57:21.111418+00:00",
+  "generatedAt": "2026-11-15T15:07:46.961597+00:00",
   "title": "Design System: FactoryMind",
   "extensions": {
     "colorMeta": {
@@ -227,6 +227,61 @@
           "oklch(83.57% 0.0179 158.58)",
           "oklch(95.00% 0.0179 158.58)"
         ]
+      },
+      "model-steel": {
+        "role": "neutral",
+        "displayName": "Steel structure",
+        "source": "src/FactoryModels.tsx:modelPalette.frame"
+      },
+      "model-ivory": {
+        "role": "neutral",
+        "displayName": "Ivory housing",
+        "source": "src/FactoryModels.tsx:modelPalette.shell"
+      },
+      "model-steel-edge": {
+        "role": "neutral",
+        "displayName": "Steel edge detail",
+        "source": "src/FactoryModels.tsx:modelPalette.edge"
+      },
+      "model-charcoal": {
+        "role": "neutral",
+        "displayName": "Charcoal mechanical detail",
+        "source": "src/FactoryModels.tsx:modelPalette.dark"
+      },
+      "model-belt": {
+        "role": "neutral",
+        "displayName": "Charcoal belt",
+        "source": "src/FactoryModels.tsx:modelPalette.belt"
+      },
+      "model-blue": {
+        "role": "secondary",
+        "displayName": "Muted mechanical blue",
+        "source": "src/FactoryModels.tsx:modelPalette.blue"
+      },
+      "model-copper": {
+        "role": "primary",
+        "displayName": "Copper actuator",
+        "source": "src/FactoryModels.tsx:modelPalette.orange"
+      },
+      "model-sage": {
+        "role": "secondary",
+        "displayName": "Sage collection band",
+        "source": "src/FactoryModels.tsx:modelPalette.green"
+      },
+      "model-coral": {
+        "role": "tertiary",
+        "displayName": "Coral reject detail",
+        "source": "src/FactoryModels.tsx:modelPalette.red"
+      },
+      "model-safety-yellow": {
+        "role": "tertiary",
+        "displayName": "Muted safety yellow",
+        "source": "src/FactoryModels.tsx:modelPalette.yellow"
+      },
+      "model-label-paper": {
+        "role": "neutral",
+        "displayName": "Warm label paper",
+        "source": "src/FactoryModels.tsx:modelPalette.paper"
       }
     },
     "typographyMeta": {
@@ -278,6 +333,16 @@
         "name": "meter-width",
         "value": "width .8s",
         "purpose": "Smooth changing telemetry meter lengths; disabled under reduced-motion preference."
+      },
+      {
+        "name": "shared-assembly-clock",
+        "value": "requestAnimationFrame; dashboard snapshots approximately 250ms",
+        "purpose": "Advance simulation and assembly time together. Preserve progress across navigation; freeze both when the document is hidden."
+      },
+      {
+        "name": "component-inspection",
+        "value": "motion and auto-rotation off initially; explicit user requests remain enabled under prefers-reduced-motion",
+        "purpose": "Independent explicit controls for mechanical previews and camera rotation."
       }
     ],
     "breakpoints": [
@@ -300,6 +365,30 @@
       {
         "name": "narrow-mobile-max",
         "value": "430px"
+      }
+    ],
+    "threeDimensionalMaterials": [
+      {
+        "name": "housing",
+        "colorToken": "model-ivory",
+        "metalness": 0.25,
+        "roughness": 0.52,
+        "defaultBevel": 0.035,
+        "purpose": "Shared softly beveled equipment housings; dimensions are illustrative model units."
+      },
+      {
+        "name": "structural-block",
+        "colorToken": "model-steel",
+        "metalness": 0.25,
+        "roughness": 0.65,
+        "purpose": "Default rectangular frame and component geometry; individual parts override values where appropriate."
+      },
+      {
+        "name": "machined-cylinder",
+        "colorToken": "model-steel",
+        "metalness": 0.6,
+        "roughness": 0.43,
+        "purpose": "Default cylindrical mechanical parts, with authored color and metalness overrides."
       }
     ]
   },
@@ -383,12 +472,13 @@
   ],
   "narrative": {
     "northStar": "Industrial control room",
-    "overview": "FactoryMind presents the production line as a working instrument. The dark charcoal shell recedes behind the scene, clear machine state, compact readings, and direct controls. Warm copper identifies interaction and selection; sage and amber communicate operation and attention.\n\nThe implemented system uses softly rounded panels, quiet hairline borders, restrained gradients, and a rendered factory as its main visual material. Manrope brings structure to page titles and numbers while DM Sans carries controls and operational detail. This document records the current code; its metaphor is descriptive rather than a new brand commitment.",
+    "overview": "FactoryMind presents the production line as a working instrument. The dark charcoal shell recedes behind the scene, clear machine state, compact readings, and direct controls. Warm copper identifies interaction and selection; sage and amber communicate operation and attention.\n\nThe implemented system uses softly rounded panels, quiet hairline borders, restrained gradients, and a rendered factory as its main visual material. Manrope brings structure to page titles and numbers while DM Sans carries controls and operational detail. The user selected the clean procedural factory view as the visual authority for the complete component catalog: crisp industrial silhouettes, lightly beveled housings, steel support frames, and readable moving mechanisms. The surrounding dashboard retains its existing identity.",
     "keyCharacteristics": [
       "Charcoal surfaces with tonal separation and quiet borders.",
       "Copper interaction, sage operation, and amber warning states.",
       "Compact instrument panels surrounding an interactive 3D scene.",
-      "Tabular numbers and direct, state-dependent controls."
+      "Tabular numbers and direct, state-dependent controls.",
+      "One consistent set of industrial mesh components in the assembly and individual inspector."
     ],
     "rules": [
       {
@@ -405,19 +495,26 @@
         "name": "The Tonal Depth Rule",
         "body": "Use surface tone and a quiet border for ordinary panels. Reserve strong overlay separation for dialogs and expanded scene mode.",
         "section": "elevation"
+      },
+      {
+        "name": "Shared component geometry",
+        "body": "Render each catalog component from the same geometry and materials in the assembled production line and individual inspector. Preserve the user-selected clean industrial model style.",
+        "section": "components"
       }
     ],
     "dos": [
       "**Do** use copper for local interaction and selection, with sage and amber reserved for meaningful operational states.",
       "**Do** pair status colors with words and keep changing readings aligned with tabular numerals.",
       "**Do** preserve the quiet panel frame around the 3D content and use tonal depth for ordinary surfaces.",
-      "**Do** retain explicit keyboard focus and accessible labels when navigation contracts to icons."
+      "**Do** retain explicit keyboard focus and accessible labels when navigation contracts to icons.",
+      "**Do** reuse the catalog geometry and materials for each component wherever it appears; the library and assembly should remain recognizable as the same parts."
     ],
     "donts": [
       "**Don't** merge fault clearance and restart approval into one control.",
       "**Don't** use a healthy-state color as proof of hardware connectivity or real command execution.",
       "**Don't** treat the current tiny metadata or uppercase eyebrows as requirements for future components.",
-      "**Don't** apply dialog shadows to ordinary dashboard cards."
+      "**Don't** apply dialog shadows to ordinary dashboard cards.",
+      "**Don't** replace the selected crisp industrial model style with noisy splat rendering in the active production-line or component-library view."
     ]
   }
 }

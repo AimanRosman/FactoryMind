@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFile, mkdir } from 'node:fs/promises'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { chromium } from 'playwright'
 
 const baseURL = process.env.PREVIEW_URL || 'http://127.0.0.1:3000'
-const outputDir = new URL('../test-results/', import.meta.url)
-await mkdir(outputDir, { recursive: true })
+const outputDir = new URL('../test-results/redesign/', import.meta.url)
+await mkdir(new URL('components/', outputDir), { recursive: true })
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
   headless: true,
@@ -13,22 +14,112 @@ const browser = await chromium.launch({
 for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, async () => { await browser.close(); process.exit(130) })
 const context = await browser.newContext({ viewport: { width: 1440, height: 1100 }, acceptDownloads: true })
 const page = await context.newPage()
+const browserCDP = await browser.newBrowserCDPSession()
 const pageErrors = []
 const consoleErrors = []
 const splatResponses = new Map()
 const results = []
+const checkFilter = process.env.BROWSER_CHECK_FILTER ? new RegExp(process.env.BROWSER_CHECK_FILTER) : null
+const componentCaptures = []
+const workerCounts = []
+const motionComparisons = []
 let currentCheck = 'initial load'
 page.on('pageerror', error => pageErrors.push({ check: currentCheck, message: error.message, stack: error.stack }))
 page.on('response', response => { if (new URL(response.url()).pathname.endsWith('.splat')) splatResponses.set(new URL(response.url()).pathname, response.status()) })
 page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
 page.setDefaultTimeout(30000)
 async function check(name, task) {
+  if (checkFilter && !checkFilter.test(name)) { results.push({ name, skipped: true }); return }
   currentCheck = name
   try { await task(); results.push({ name, passed: true }); console.log(`PASS ${name}`) }
   catch (error) { results.push({ name, passed: false, error: error.message }); console.error(`FAIL ${name}: ${error.message}`) }
 }
-async function waitForModels() {
-  await page.locator('[data-models-ready="true"]').waitFor({ timeout: 90000 })
+async function waitForModels(index) {
+  const selector = index === undefined
+    ? '[data-models-ready="true"]'
+    : `[data-model-index="${index}"][data-models-ready="true"]`
+  await page.locator(selector).waitFor({ timeout: 30000 })
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+}
+async function assertNoWorkers(label) {
+  const targets = await browserCDP.send('Target.getTargets')
+  const count = targets.targetInfos.filter(target => target.type === 'worker').length
+  workerCounts.push({ label, count })
+  assert.equal(count, 0, `Unexpected model loading workers at ${label}`)
+}
+async function renderedCanvasSignature() {
+  const canvas = page.locator('canvas')
+  const png = await canvas.screenshot()
+  const pixels = await page.evaluate(async base64 => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${base64}`
+    await image.decode()
+    const sample = document.createElement('canvas')
+    sample.width = 96
+    sample.height = 96
+    const drawing = sample.getContext('2d')
+    drawing.drawImage(image, 0, 0, 96, 96)
+    const data = drawing.getImageData(0, 0, 96, 96).data
+    let bright = 0
+    const colors = new Set()
+    for (let y = 12; y < 84; y++) for (let x = 12; x < 84; x++) {
+      const i = (y * 96 + x) * 4
+      const [r, g, b] = data.slice(i, i + 3)
+      if (Math.max(r, g, b) > 95) bright++
+      colors.add(`${r >> 4},${g >> 4},${b >> 4}`)
+    }
+    return { bright, colors: colors.size }
+  }, png.toString('base64'))
+  assert.ok(pixels.bright > 15, `Canvas lacks visible model detail: ${JSON.stringify(pixels)}`)
+  assert.ok(pixels.colors > 15, `Canvas lacks material variation: ${JSON.stringify(pixels)}`)
+  return { hash: createHash('sha256').update(png).digest('hex'), ...pixels }
+}
+async function settleFrames(count = 2) {
+  await page.evaluate(frames => new Promise(resolve => {
+    const next = () => --frames > 0 ? requestAnimationFrame(next) : resolve()
+    requestAnimationFrame(next)
+  }), count)
+}
+async function capturePage(filename) {
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await settleFrames()
+  assert.equal(await page.evaluate(() => window.scrollY), 0, 'Full-page capture must begin at the document top')
+  await page.screenshot({ path: new URL(filename, outputDir).pathname, fullPage: true })
+}
+async function captureCanvas(filename) {
+  const png = await page.locator('canvas').screenshot()
+  await writeFile(new URL(filename, outputDir), png)
+  return png
+}
+async function pixelDifference(before, after) {
+  return page.evaluate(async sources => {
+    const buffers = await Promise.all(sources.map(async source => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${source}`
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const context = canvas.getContext('2d')
+      context.drawImage(image, 0, 0)
+      return { width: image.width, height: image.height, pixels: context.getImageData(0, 0, image.width, image.height).data }
+    }))
+    if (buffers[0].width !== buffers[1].width || buffers[0].height !== buffers[1].height) throw new Error('Canvas size changed between motion captures')
+    const { width, height } = buffers[0]
+    let changed = 0, substantial = 0, maxDifference = 0
+    let minX = width, minY = height, maxX = -1, maxY = -1
+    for (let i = 0; i < buffers[0].pixels.length; i += 4) {
+      const difference = Math.max(...[0, 1, 2, 3].map(channel => Math.abs(buffers[0].pixels[i + channel] - buffers[1].pixels[i + channel])))
+      if (difference > 0) changed++
+      if (difference > 8) {
+        substantial++
+        const x = i / 4 % width, y = Math.floor(i / 4 / width)
+        minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y)
+      }
+      maxDifference = Math.max(maxDifference, difference)
+    }
+    return { changed, substantial, maxDifference, total: width * height, bounds: substantial ? { minX, minY, maxX, maxY } : null }
+  }, [before.toString('base64'), after.toString('base64')])
 }
 async function waitText(locator, text) {
   await page.waitForFunction(({ selector, wanted }) => document.querySelector(selector)?.textContent.includes(wanted), { selector: locator, wanted: text })
@@ -45,17 +136,13 @@ try {
     assert.ok(canvas.width > 200 && canvas.height > 200)
     await waitForModels()
   })
-  await check('Uploaded Gaussian models load successfully', async () => {
-    await page.waitForFunction(() => !document.querySelector('.scene-fallback'))
-    if (splatResponses.size < 15) await new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => { page.off('response', loaded); reject(new Error(`Only ${splatResponses.size}/15 splat files fetched`)) }, 60000)
-      function loaded() { if (splatResponses.size >= 15) { clearTimeout(timeout); page.off('response', loaded); resolve() } }
-      page.on('response', loaded)
-    })
-    assert.ok(splatResponses.size >= 15, `Only ${splatResponses.size}/15 splat files fetched`)
-    assert.ok([...splatResponses.values()].every(status => status === 200 || status === 304))
-    await waitForModels()
-    await page.screenshot({ path: new URL('uploaded-assembly.png', outputDir).pathname, fullPage: true })
+  await check('Redesigned assembly renders without splat downloads or workers', async () => {
+    assert.equal(await page.locator('.scene-fallback').count(), 0)
+    assert.equal(splatResponses.size, 0)
+    assert.equal(await page.getByRole('button', { name: 'Uploaded models', exact: true }).count(), 0)
+    await renderedCanvasSignature()
+    await assertNoWorkers('initial assembly')
+    await capturePage('assembly-desktop.png')
   })
   await check('Pause and resume preserve production counter', async () => {
     await page.locator('.heading-actions').getByRole('button', { name: 'Pause line', exact: true }).click()
@@ -123,36 +210,114 @@ try {
     await page.locator('nav').getByRole('button', { name: 'Overview', exact: true }).click()
     await waitForModels()
   })
-  await check('Model library lists 15 uploads and inspects first and last', async () => {
-    await page.locator('nav').getByRole('button', { name: '3D assets', exact: true }).click()
+  await check('Session reset and paused navigation preserve the expected state', async () => {
+    await page.getByRole('button', { name: 'Preferences', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Reset', exact: true }).click()
+    await waitText('.metric-status', 'Running normally')
+    assert.match(await page.locator('.metric-card').nth(1).locator('.metric-value').textContent(), /1,248/)
+    await page.locator('.heading-actions').getByRole('button', { name: 'Pause line', exact: true }).click()
+    await waitText('.metric-status', 'Line paused')
+    const produced = await page.locator('.metric-card').nth(1).locator('.metric-value').textContent()
+    await page.locator('nav').getByRole('button', { name: 'Incident reports', exact: true }).click()
+    await page.getByRole('heading', { name: 'Incident reports', exact: true }).waitFor()
+    const events = await page.locator('.report-table').textContent()
+    assert.ok(!events.includes('Motor overload detected'), 'Reset retained the previous incident')
+    await page.waitForTimeout(1500)
+    await page.locator('nav').getByRole('button', { name: 'Overview', exact: true }).click()
+    await waitForModels()
+    await waitText('.metric-status', 'Line paused')
+    assert.equal(await page.locator('.metric-card').nth(1).locator('.metric-value').textContent(), produced)
+    await page.locator('.heading-actions').getByRole('button', { name: 'Resume line', exact: true }).click()
+    await waitText('.metric-status', 'Running normally')
+  })
+  await check('All 15 redesigned components render individually', async () => {
+    await page.getByRole('button', { name: '15 components', exact: true }).click()
     await page.getByRole('heading', { name: 'Component library', exact: true }).waitFor()
     assert.equal(await page.locator('.asset-list button').count(), 15)
-    await page.locator('.asset-list button').nth(0).click()
-    assert.equal(await page.locator('.asset-description h2').textContent(), 'Conveyor belt')
-    await waitForModels()
-    await page.locator('.asset-list button').nth(14).click()
-    assert.equal(await page.locator('.asset-description h2').textContent(), 'Rejected bin')
-    await waitForModels()
+    assert.equal(await page.getByRole('button', { name: 'Auto rotate', exact: true }).getAttribute('aria-pressed'), 'false')
+    for (let index = 0; index < 15; index++) {
+      const option = page.locator('.asset-list button').nth(index)
+      const name = await option.locator('strong').textContent()
+      await option.click()
+      await waitForModels(index)
+      assert.equal(await option.getAttribute('aria-pressed'), 'true')
+      assert.equal(await page.locator('.asset-description h2').textContent(), name)
+      assert.equal(await page.locator('.scene-fallback').count(), 0)
+      const signature = await renderedCanvasSignature()
+      componentCaptures.push({ index, name, ...signature })
+      await page.locator('.asset-canvas').screenshot({ path: new URL(`components/object_${index}.png`, outputDir).pathname })
+    }
+    assert.equal(new Set(componentCaptures.map(capture => capture.hash)).size, 15, 'Some component renders are identical')
+    await assertNoWorkers('after all 15 component previews')
+    await capturePage('library-desktop.png')
+  })
+  await check('Component motion animates and holds while paused', async () => {
+    await page.locator('nav').getByRole('button', { name: '3D assets', exact: true }).click()
+    await page.locator('.asset-list button').nth(2).click()
+    await waitForModels(2)
+    const stationaryMotor = await captureCanvas('motor-stationary.png')
+    await page.getByRole('button', { name: 'Play motion', exact: true }).click()
+    assert.equal(await page.getByRole('button', { name: 'Pause motion', exact: true }).getAttribute('aria-pressed'), 'true')
+    await page.waitForTimeout(700)
+    const movingMotor = await captureCanvas('motor-playing.png')
+    const playDifference = await pixelDifference(stationaryMotor, movingMotor)
+    motionComparisons.push({ state: 'playing', ...playDifference })
+    assert.ok(playDifference.substantial > 5, `Playing motion did not animate the motor: ${JSON.stringify(playDifference)}`)
+    await page.getByRole('button', { name: 'Pause motion', exact: true }).click()
+    assert.equal(await page.getByRole('button', { name: 'Play motion', exact: true }).getAttribute('aria-pressed'), 'false')
+    await waitForModels(2)
+    // The WebGL React root commits separately from the outer Play/Pause button.
+    // Allow four additional frames before measuring a sustained 700 ms pause.
+    await settleFrames(4)
+    const pausedMotor = await captureCanvas('motor-paused-before.png')
+    await page.waitForTimeout(700)
+    const stillPausedMotor = await captureCanvas('motor-paused-after.png')
+    const pauseDifference = await pixelDifference(pausedMotor, stillPausedMotor)
+    motionComparisons.push({ state: 'paused', ...pauseDifference })
+    assert.equal(pauseDifference.changed, 0, `Paused motor pixels changed: ${JSON.stringify(pauseDifference)}`)
+  })
+  await check('Component orbit, automatic rotation, and reset controls work', async () => {
+    await page.locator('nav').getByRole('button', { name: '3D assets', exact: true }).click()
+    await page.locator('.asset-list button').nth(2).click()
+    await waitForModels(2)
+    const rotation = page.getByRole('button', { name: 'Auto rotate', exact: true })
+    await rotation.click()
+    assert.equal(await rotation.getAttribute('aria-pressed'), 'true')
+    await rotation.click()
+    assert.equal(await rotation.getAttribute('aria-pressed'), 'false')
     await page.getByRole('button', { name: 'Reset component camera', exact: true }).click()
-    await page.getByRole('button', { name: 'Auto rotate', exact: true }).click()
-    await waitForModels()
-    await page.screenshot({ path: new URL('model-library.png', outputDir).pathname, fullPage: true })
+    await waitForModels(2)
+    const before = await renderedCanvasSignature()
+    const box = await page.locator('canvas').boundingBox()
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 0.67, box.y + box.height * 0.56, { steps: 12 })
+    await page.mouse.up()
+    const after = await renderedCanvasSignature()
+    assert.notEqual(before.hash, after.hash, 'Orbit drag did not change the component view')
+    await page.getByRole('button', { name: 'Reset component camera', exact: true }).click()
     await page.getByRole('button', { name: 'View assembled line', exact: true }).click()
-    await waitForModels()
-    await page.getByRole('button', { name: 'Schematic', exact: true }).click()
-    await page.locator('canvas').waitFor()
-    assert.match(await page.getByRole('button', { name: 'Schematic', exact: true }).getAttribute('class'), /active/)
-    await page.getByRole('button', { name: 'Uploaded models', exact: true }).click()
     await waitForModels()
     await page.locator('nav').getByRole('button', { name: 'Overview', exact: true }).click()
     await waitForModels()
+    await assertNoWorkers('returned to assembly')
   })
   await check('Desktop layout has no horizontal overflow', async () => {
+    await page.locator('nav').getByRole('button', { name: 'Overview', exact: true }).click()
+    await page.setViewportSize({ width: 1440, height: 1100 })
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
     await waitForModels()
-    await page.screenshot({ path: new URL('desktop-smoke.png', outputDir).pathname, fullPage: true })
+    await capturePage('desktop.png')
+  })
+  await check('Reference-size production line capture', async () => {
+    await page.locator('nav').getByRole('button', { name: 'Overview', exact: true }).click()
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.getByRole('button', { name: 'Reset camera', exact: true }).click()
+    await waitForModels()
+    await page.locator('.scene-wrap').screenshot({ path: new URL('assembly-reference.png', outputDir).pathname })
   })
   await check('Mobile layout and controls remain usable', async () => {
+    await page.locator('nav').getByRole('button', { name: 'Overview', exact: true }).click()
     await page.setViewportSize({ width: 390, height: 844 })
     await page.waitForTimeout(1000)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Horizontal overflow at 390px')
@@ -163,11 +328,25 @@ try {
     await page.getByRole('dialog').waitFor()
     await page.getByRole('button', { name: 'Close dialog', exact: true }).click()
     await waitForModels()
-    await page.screenshot({ path: new URL('mobile-smoke.png', outputDir).pathname, fullPage: true })
+    await capturePage('mobile.png')
   })
-  await check('No uncaught browser exceptions', async () => assert.deepEqual(pageErrors, []))
+  await check('Mobile component library remains usable', async () => {
+    await page.locator('nav').getByRole('button', { name: '3D assets', exact: true }).click()
+    await page.locator('.asset-list button').nth(2).click()
+    await waitForModels(2)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Library overflow at 390px')
+    await capturePage('library-mobile.png')
+  })
+  await check('No splat requests, retained workers, or browser errors', async () => {
+    assert.equal(splatResponses.size, 0)
+    await assertNoWorkers('final')
+    assert.deepEqual(pageErrors, [])
+    assert.deepEqual(consoleErrors, [])
+  })
 } finally {
   await browser.close()
 }
-console.log(JSON.stringify({ results, pageErrors, consoleErrors: [...new Set(consoleErrors)], splatResponses: Object.fromEntries(splatResponses) }, null, 2))
-if (results.some(result => !result.passed)) process.exitCode = 1
+const report = { results, pageErrors, consoleErrors: [...new Set(consoleErrors)], splatResponses: Object.fromEntries(splatResponses), workerCounts, componentCaptures, motionComparisons, renderer: 'Headless Chromium with software WebGL; not a device GPU performance benchmark' }
+await writeFile(new URL('browser-results.json', outputDir), JSON.stringify(report, null, 2))
+console.log(JSON.stringify(report, null, 2))
+if (results.some(result => result.passed === false)) process.exitCode = 1

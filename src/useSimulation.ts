@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type SimulationPhase = 'running' | 'investigating' | 'pausing' | 'paused' | 'fault' | 'ready'
 export type SimulationLog = {
@@ -159,24 +159,103 @@ export function getTelemetry(state: SimulationState) {
   }
 }
 
+/** Consume a whole visible frame, including slow frames, without bypassing timed transitions. */
+export function advanceSimulationClock(state: SimulationState, delta: number) {
+  let next = state
+  let motionDelta = 0
+  if (!Number.isFinite(delta) || delta <= 0) return { state: next, motionDelta }
+  let remaining = delta
+  while (remaining > 0) {
+    // The reducer caps a tick at one second. Smaller steps also preserve the
+    // investigation events and the history samples during a long frame.
+    const phaseBoundary = next.phase === 'investigating'
+      ? (next.faultElapsed < 1.8 ? 1.8 : 3)
+      : next.phase === 'pausing' ? 5 : Infinity
+    const untilTransition = phaseBoundary - next.faultElapsed
+    const untilSample = Math.floor(next.elapsed) + 1 - next.elapsed
+    const step = Math.min(remaining, 0.25, untilSample, untilTransition > 0 ? untilTransition : Infinity)
+    if (isLineRunning(next.phase)) motionDelta += step * next.speed
+    next = simulationReducer(next, { type: 'tick', delta: step })
+    remaining -= step
+  }
+  return { state: next, motionDelta }
+}
+
 export function useSimulation() {
-  const [state, dispatch] = useReducer(simulationReducer, undefined, createSimulation)
-  useEffect(() => {
-    const timer = window.setInterval(() => dispatch({ type: 'tick', delta: 0.25 }), 250)
-    return () => window.clearInterval(timer)
+  const [state, setState] = useState(createSimulation)
+  const current = useRef(state)
+  const motionRef = useRef(0)
+  const previousTime = useRef<number | null>(null)
+  const visible = useRef(true)
+  const publishedPhase = useRef(state.phase)
+
+  const advanceTo = useCallback((now: number) => {
+    const previous = previousTime.current
+    // An input handler may run after this frame's RAF timestamp was sampled.
+    if (previous !== null && now < previous) return
+    previousTime.current = now
+    if (!visible.current || previous === null) return
+    const next = advanceSimulationClock(current.current, (now - previous) / 1000)
+    current.current = next.state
+    motionRef.current += next.motionDelta
   }, [])
-  const setSpeed = useCallback((value: number) => dispatch({ type: 'speed', value }), [])
-  const injectFault = useCallback(() => dispatch({ type: 'inject' }), [])
-  const pause = useCallback(() => dispatch({ type: 'pause' }), [])
-  const resume = useCallback(() => dispatch({ type: 'resume' }), [])
-  const clearFault = useCallback(() => dispatch({ type: 'clear' }), [])
-  const reset = useCallback(() => dispatch({ type: 'reset' }), [])
+
+  const publish = useCallback(() => {
+    publishedPhase.current = current.current.phase
+    setState(current.current)
+  }, [])
+
+  useEffect(() => {
+    let frame = 0
+    let lastPublished = performance.now()
+    previousTime.current = lastPublished
+    visible.current = !document.hidden
+    const tick = (now: number) => {
+      advanceTo(now)
+      // Scene transforms read motionRef every frame; the dashboard only needs
+      // periodic snapshots. State transitions are published immediately.
+      if (now - lastPublished >= 250 || publishedPhase.current !== current.current.phase) {
+        lastPublished = now
+        publish()
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    const onVisibilityChange = () => {
+      // Account for the final visible interval, then reset the time baseline.
+      // Returning to the tab never catches up motion or counters from hidden time.
+      advanceTo(performance.now())
+      visible.current = !document.hidden
+      publish()
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    frame = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      previousTime.current = null
+    }
+  }, [advanceTo, publish])
+
+  const dispatch = useCallback((action: SimulationAction) => {
+    // Apply operator input to the latest frame, not the last dashboard snapshot.
+    advanceTo(performance.now())
+    current.current = simulationReducer(current.current, action)
+    if (action.type === 'reset') motionRef.current = 0
+    publish()
+  }, [advanceTo, publish])
+  const setSpeed = useCallback((value: number) => dispatch({ type: 'speed', value }), [dispatch])
+  const injectFault = useCallback(() => dispatch({ type: 'inject' }), [dispatch])
+  const pause = useCallback(() => dispatch({ type: 'pause' }), [dispatch])
+  const resume = useCallback(() => dispatch({ type: 'resume' }), [dispatch])
+  const clearFault = useCallback(() => dispatch({ type: 'clear' }), [dispatch])
+  const reset = useCallback(() => dispatch({ type: 'reset' }), [dispatch])
   return {
     ...state,
     ...getTelemetry(state),
     running: isLineRunning(state.phase),
     fault: hasFault(state.phase),
     events: state.logs,
+    motionRef,
     setSpeed, injectFault, pause, resume, clearFault, reset,
   }
 }

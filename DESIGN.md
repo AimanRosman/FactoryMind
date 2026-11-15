@@ -18,6 +18,17 @@ colors:
   button-text: "#d1d5d3"
   copper-ink: "#211f1b"
   sage-ink: "#1e2822"
+  model-steel: "#a7b1b4"
+  model-ivory: "#e0e2d9"
+  model-steel-edge: "#77898f"
+  model-charcoal: "#292e32"
+  model-belt: "#353a3d"
+  model-blue: "#668d9a"
+  model-copper: "#d99062"
+  model-sage: "#86b49a"
+  model-coral: "#bd6b57"
+  model-safety-yellow: "#c7b16d"
+  model-label-paper: "#e6dfcc"
 typography:
   headline:
     fontFamily: "'Manrope Variable', sans-serif"
@@ -94,7 +105,7 @@ components:
 
 FactoryMind presents the production line as a working instrument. The dark charcoal shell recedes behind the scene, clear machine state, compact readings, and direct controls. Warm copper identifies interaction and selection; sage and amber communicate operation and attention.
 
-The implemented system uses softly rounded panels, quiet hairline borders, restrained gradients, and a rendered factory as its main visual material. Manrope brings structure to page titles and numbers while DM Sans carries controls and operational detail. This document records the current code; its metaphor is descriptive rather than a new brand commitment.
+The implemented system uses softly rounded panels, quiet hairline borders, restrained gradients, and a rendered factory as its main visual material. Manrope brings structure to page titles and numbers while DM Sans carries controls and operational detail. The user selected the clean procedural factory view as the visual authority for the complete component catalog: crisp industrial silhouettes, lightly beveled housings, steel support frames, and readable moving mechanisms. The surrounding dashboard retains its existing identity.
 
 **Key Characteristics:**
 
@@ -102,10 +113,11 @@ The implemented system uses softly rounded panels, quiet hairline borders, restr
 - Copper interaction, sage operation, and amber warning states.
 - Compact instrument panels surrounding an interactive 3D scene.
 - Tabular numbers and direct, state-dependent controls.
+- One consistent set of industrial mesh components in the assembly and individual inspector.
 
 ## Colors
 
-The palette pairs cool charcoal neutrals with warm copper and muted operational colors. Frontmatter values are extracted from `src/styles.css`; the sidecar extends them with presentation metadata. Its generated tonal ramps are design-panel swatches, not additional colors used by the application.
+The palette pairs cool charcoal neutrals with warm copper and muted operational colors. Frontmatter values are extracted from `src/styles.css` and the shared palette in `src/FactoryModels.tsx`; the sidecar extends them with presentation metadata. Its generated tonal ramps are design-panel swatches, not additional colors used by the application.
 
 ### Primary
 
@@ -122,6 +134,12 @@ The palette pairs cool charcoal neutrals with warm copper and muted operational 
 ### Neutral
 
 **Canvas**, **navigation**, and **panel** form the application depth. Primary text is an off-white; muted text recedes. Low-opacity white provides hairline panel borders. Secondary text colors vary by component and have been adjusted in the final stylesheet for readability; the muted primitive is not a universal label color.
+
+### Model materials
+
+The shared `model-*` colors belong to the 3D geometry, separate from dashboard status tokens. Steel and ivory define the frames and housings; charcoal defines belts and mechanical recesses. Muted blue distinguishes mechanical equipment, copper marks the diverter, sage and coral distinguish collection routes, and muted yellow identifies safety details. Individual parts may use neighboring shades for ribs, seams, labels, and active lamps. Do not flatten those authored details into a single uniform material.
+
+`ModelHousing` uses metalness 0.25 and roughness 0.52 with a default 0.035-unit bevel. `ModelBlock` defaults to metalness 0.25 and roughness 0.65. `ModelCylinder` defaults to metalness 0.6 and roughness 0.43. These are renderer material settings in illustrative model units, not physical measurements. The sidecar records them as 3D-specific extensions.
 
 **The State Pairing Rule.** Pair state color with a readable word or event description. Running, paused, fault, and restart-ready states cannot be communicated by a colored dot alone.
 
@@ -147,7 +165,7 @@ Panel interiors commonly use 18px padding, controls use an 8px gap, and section 
 
 ## Elevation & Depth
 
-Depth is primarily tonal. Panels sit one charcoal step above the canvas and use a faint border; gradients softly differentiate metrics and the scene background. Most cards have no drop shadow. The rendered factory supplies literal depth.
+Depth is primarily tonal. Panels sit one charcoal step above the canvas and use a faint border; gradients softly differentiate metrics and the scene background. Most cards have no drop shadow. The rendered factory supplies literal depth through bevels, directional lighting, surface roughness, and grounded shadows. Its model geometry and material definitions are shared with the component inspector.
 
 The dialog uses a diffuse shadow (`0 24px 80px #0007`) over a blurred dark backdrop. Expanded scene mode uses a viewport-sized dark shadow (`0 0 0 100vmax #070a0de8`) to isolate the scene. The small simulated-connection dot uses a faint halo; it is not a general surface-elevation pattern.
 
@@ -165,7 +183,7 @@ Borders are generally a single low-opacity stroke. Selected station buttons add 
 
 Default buttons are dark, compact, and outlined. Scenario actions use copper; fault clearance and approved restart use pale sage. Labels and Lucide icons share an 8px gap. The regular button padding is 9px vertically and 12px horizontally.
 
-State transitions cover background, text, border, and opacity over 180ms. Hover brightens enabled buttons; the default variant also changes its surface. Disabled buttons reduce opacity and show a not-allowed cursor. Keyboard focus uses a 2px copper outline with 4px offset. Coarse-pointer rules enlarge touch controls, with model-mode tabs retaining a denser 36px minimum height.
+State transitions cover background, text, border, and opacity over 180ms. Hover brightens enabled buttons; the default variant also changes its surface. Disabled buttons reduce opacity and show a not-allowed cursor. Keyboard focus uses a 2px copper outline with 4px offset. Coarse-pointer rules enlarge touch controls. Inspector motion and camera-rotation controls expose their selected state through `aria-pressed` and a sage-tinted surface.
 
 ### Chips
 
@@ -185,11 +203,19 @@ Navigation is a vertical row of icons and labels. Active items use a copper-tint
 
 ### Production-line viewer
 
-The scene is framed by a top status line, perspective/top-view toggle, camera tools, and station selector. The lower line offers orbit and zoom hints. Selected stations are visible both in the scene and in the selector; the detail panel follows selection beside the scene on desktop and beneath it on mobile. Uploaded-model and schematic tabs choose visual presentation without changing simulation state.
+The scene is framed by a top status line, perspective/top-view toggle, camera tools, and station selector. The lower line offers orbit and zoom hints. Selected stations are visible both in the scene and in the selector; the detail panel follows selection beside the scene on desktop and beneath it on mobile. A **15 components** link opens the library. There is one authored production-line presentation; the former uploaded/schematic tabs are absent.
+
+### Industrial components
+
+All 15 catalog entries use the same `FactoryModel` implementation in the line and the inspector. Preserve the selected reference’s functional proportions: slender steel conveyor frames, dark belt surfaces, ivory machine housings, visible rollers and drive details, taped tan cartons, and low open collection bins. Colored details identify controls and states rather than covering entire assemblies. Supporting equipment sits around the conveyor without obscuring the inspection and sorting sequence.
+
+The library displays a stationary component on a quiet platform by default. Its list identifies each part by name and category; the description explains its role. **Play motion** is available for supported mechanisms and is independent of line playback. **Auto rotate** controls the inspection camera separately. Orbit, zoom, and camera reset remain available for every model.
 
 ### Dialogs and motion
 
-Dialogs center on a blurred backdrop, expose an explicit close button, trap Tab navigation, close on Escape, and restore the invoking focus. The scene expansion also closes on Escape. CSS transitions are removed under `prefers-reduced-motion`; 3D movement remains controlled by pause and playback settings. Do not describe that CSS rule as a comprehensive reduced-motion implementation.
+Dialogs center on a blurred backdrop, expose an explicit close button, trap Tab navigation, close on Escape, and restore the invoking focus. The scene expansion also closes on Escape. CSS transitions are removed under `prefers-reduced-motion`. Inspector motion and automatic camera rotation start off; **Play motion** and **Auto rotate** are explicit opt-ins, and a requested camera rotation remains available with reduced motion enabled. Essential production movement remains controlled by pause and speed settings. This is not a comprehensive reduced-motion implementation.
+
+A shared animation-frame clock drives the simulation and assembly timeline. It preserves line progress across navigation and freezes both while the document is hidden. Camera reset is separate from simulation reset. Resizing preserves the viewing direction instead of restoring the default orbit.
 
 ## Do's and Don'ts
 
@@ -199,6 +225,7 @@ Dialogs center on a blurred backdrop, expose an explicit close button, trap Tab 
 - **Do** pair status colors with words and keep changing readings aligned with tabular numerals.
 - **Do** preserve the quiet panel frame around the 3D content and use tonal depth for ordinary surfaces.
 - **Do** retain explicit keyboard focus and accessible labels when navigation contracts to icons.
+- **Do** reuse the catalog geometry and materials for each component wherever it appears; the library and assembly should remain recognizable as the same parts.
 
 ### Don'ts:
 
@@ -206,3 +233,4 @@ Dialogs center on a blurred backdrop, expose an explicit close button, trap Tab 
 - **Don't** use a healthy-state color as proof of hardware connectivity or real command execution.
 - **Don't** treat the current tiny metadata or uppercase eyebrows as requirements for future components.
 - **Don't** apply dialog shadows to ordinary dashboard cards.
+- **Don't** replace the selected crisp industrial model style with noisy splat rendering in the active production-line or component-library view.

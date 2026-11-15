@@ -1,6 +1,6 @@
 # FactoryMind
 
-An interactive web preview of a three-station factory: **motor and conveyor → quality inspection → sorting and packaging**. Explore the uploaded Gaussian splat models, inspect simulated telemetry, and run the overload-and-recovery demonstration.
+An interactive web preview of a three-station factory: **motor and conveyor → quality inspection → sorting and packaging**. Explore 15 redesigned industrial components, inspect simulated telemetry, and run the overload-and-recovery demonstration.
 
 This repository implements a browser simulation. It does not connect to ESP32 devices, MQTT, a backend, or OpenAI. Agent activity and device acknowledgments are scripted demonstration events.
 
@@ -29,10 +29,10 @@ The production build is written to `dist/`. Stop the development server before u
 | Overview | See production status, units, yield, the assembled factory, current/vibration history, and recent activity. |
 | Digital twin | Inspect the assembled line with the same controls and telemetry. |
 | Machines | Select one of the three virtual stations and inspect it in the scene. |
-| 3D assets | Browse all 15 uploaded components individually, orbit, zoom, toggle automatic rotation, or return to the assembled line. |
+| 3D assets | Inspect all 15 redesigned components individually, orbit, zoom, play supported mechanical motion, toggle automatic rotation, or return to the assembled line. |
 | Incident reports | Review this session's activity and download `factorymind-simulation-report.json`. |
 
-The production-line view switches between **Uploaded models** and a procedural **Schematic**. Drag to orbit, scroll to zoom, click a station or use the station buttons, switch between perspective and top view, reset the camera, toggle labels, or expand the scene. Escape closes an expanded view or dialog.
+The production line and component library use the same procedural 3D models, following the selected clean industrial reference. Ivory housings, steel frames, charcoal belts, muted blue machinery, and tan cartons share a consistent material palette. Open **15 components** from the line panel to inspect any part. Drag to orbit, scroll to zoom, click a station or use the station buttons, switch between perspective and top view, reset the camera, toggle labels, or expand the scene. Escape closes an expanded view or dialog.
 
 Preferences sets production playback to 0.5×, 1×, 1.5×, or 2×, toggles station labels, and resets the demo. On narrower screens, Preferences is available from the settings icon in the top bar. Below 760px, selected-station telemetry moves beneath the scene; station selection remains available. Expanded 3D mode hides that mobile detail panel to give the scene more room.
 
@@ -44,26 +44,46 @@ Preferences sets production playback to 0.5×, 1×, 1.5×, or 2×, toggles stati
 4. Choose **Clear fault** or **Clear simulated fault**. The line stays stopped.
 5. Choose **Approve restart** to resume production.
 
-You can also pause and resume a healthy line with the page-header control. Production counters stop while paused. Playback speed changes production and scene movement; it does not accelerate the scripted fault-response timeline.
+You can also pause and resume a healthy line with the page-header control. Production counters and conveyor motion stop while paused. A shared animation-frame clock advances the simulation and assembly motion; navigation preserves line progress, while Reset restarts it. Both clocks pause when the browser tab is hidden. Playback speed changes production and scene movement; it does not accelerate the scripted fault-response timeline.
 
-## Uploaded 3D assets
+## Redesigned 3D components
 
-The 15 source files are Gaussian splat PLYs, not triangle meshes. The included conversion script produces the standard 32-byte `.splat` records used by Drei's renderer. It retains positions and scales as float32, converts spherical-harmonic DC values to RGB, converts opacity with a sigmoid, and normalizes/quantizes rotations. Color, opacity, and quaternion values use 8-bit storage in the output format.
+`src/FactoryModels.tsx` defines the shared catalog and model geometry. The assembled line and individual inspector both render these components; they do not load Gaussian splats. The 15 component roles are:
 
-The full converted assets live in `public/models/`: **912,064 splats**, **29,186,048 bytes** of binary model data, plus `models.json`. The individual asset inspector loads these full versions on demand. The manifest records source filenames, SHA-256 hashes, counts, bounds, and the source-to-renderer orientation. The original PLY uploads remain outside this repository in `/workspace/attachments`; the converter reads them without modifying them.
+| Source identity | Redesigned component |
+| --- | --- |
+| `object_0` | Conveyor belt |
+| `object_1` | Guided conveyor |
+| `object_2` | Motor and gearbox |
+| `object_3` | Status tower light |
+| `object_4` | Sorting gate |
+| `object_5` | Inspection camera |
+| `object_6` | Controller enclosure |
+| `object_7` | Emergency stop |
+| `object_8` | Conveyor roller |
+| `object_9` | Support frame |
+| `object_10` | Safety barrier |
+| `object_11` | Good product box |
+| `object_12` | Defective product box |
+| `object_13` | Accepted-product bin |
+| `object_14` | Rejected-product bin |
 
-The assembled view uses separate `*.preview.splat` files capped at **6,000 splats per component**, totaling **90,000 splats / 2,880,000 bytes** across the 15 assets. The converter samples the full records and enlarges their splat scales to maintain visual coverage at this lower density. This is a display approximation for the assembled view; the full `.splat` files retain the original converted scales.
+The library starts with a stationary model and camera. **Play motion** previews supported mechanisms independently of production playback; **Auto rotate** controls the inspection camera. **View assembled line** returns to the full factory.
 
-To regenerate from the original attachments or another directory containing the supplied `object_*.ply` files:
+These are authored visualization models with illustrative dimensions and mechanics, not calibrated replicas or CAD replacements. Product paths and station animations explain the demonstration; they do not simulate collisions or establish physical machine behavior.
+
+### Original asset archive
+
+The supplied files are Gaussian splat PLYs. Their converted `.splat` files and `models.json` remain in `public/models/` unchanged: **912,064 splats / 29,186,048 bytes** in the full assets, plus **90,000 splats / 2,880,000 bytes** in reduced previews. The original PLY uploads remain outside the repository in `/workspace/attachments`.
+
+`src/ImportedScene.tsx` retains the previous renderer for reference, but the current interface does not mount it. The converter and integrity tests remain available:
 
 ```bash
 python3 scripts/convert-splats.py /workspace/attachments
 # Or: python3 scripts/convert-splats.py /path/to/your/source-models
 ```
 
-Python's standard library is sufficient. An optional `--output` argument changes the output directory. The converter accepts binary little-endian PLYs with the required Gaussian properties and rejects duplicate filenames or malformed records.
-
-Each supplied asset uses its own component-local coordinates. The assembled line uses authored placements and scale adjustments. These static reconstructions do not provide physical dimensions, mechanical joints, collision geometry, or measured machine behavior. Scene motion is an illustrative animation driven by simulation state.
+The converter reads source files without modifying them. Python's standard library is sufficient; `--output` changes the destination. The manifest retains source filenames, SHA-256 hashes, counts, bounds, and orientation metadata. The redesigned mesh components are authored separately rather than generated by this converter.
 
 ## Verification
 
@@ -72,7 +92,7 @@ npm test
 npm run build
 ```
 
-The eight tests include seven reducer checks covering overload sequencing, mandatory fault clearance and restart approval, manual pause/resume, pause during investigation, reset, bounded playback speed, and telemetry history, plus a model-integrity check for all 15 components and their preview assets.
+The 11 unit tests cover overload sequencing, mandatory fault clearance and restart approval, pause/resume, reset, bounded playback speed, telemetry history, shared-clock advancement across slow frames and faults, and integrity of the archived source assets.
 
 With the application running on port 3000 and Chromium installed:
 
@@ -80,16 +100,18 @@ With the application running on port 3000 and Chromium installed:
 npm run test:browser
 ```
 
-The Playwright smoke script defaults to `/usr/bin/chromium`. Set `CHROMIUM_PATH` to another Chromium executable or `PREVIEW_URL` to another running preview URL. It launches Chromium headlessly with software-rendering flags for this environment. The checks exercise the scene, pause/recovery, station selection, camera tools, preferences, report export, desktop/mobile layout, and uncaught browser errors. Screenshots are written to the ignored `test-results/` directory.
+The Playwright smoke script defaults to `/usr/bin/chromium`. Set `CHROMIUM_PATH` to another Chromium executable or `PREVIEW_URL` to another running preview URL. It launches Chromium headlessly with software-rendering flags for this environment. Its 17 browser checks exercise the scene, all 15 component inspectors, pause/recovery, station selection, camera tools, preferences, report export, desktop/mobile layout, resource cleanup, and uncaught browser errors. Screenshots are written to the ignored `test-results/` directory.
 
 ## Implementation map
 
 | File | Responsibility |
 | --- | --- |
-| `src/App.tsx` | Navigation, dashboard, scene controls, asset library, dialogs, charts, and report export. |
-| `src/useSimulation.ts` | Pure deterministic reducer, synthetic telemetry, event history, and React timer. |
-| `src/ImportedScene.tsx` | Rendering and placement of the converted uploaded assets. |
-| `src/FactoryScene.tsx` | Procedural factory schematic and animations. |
+| `src/App.tsx` | Navigation, dashboard, scene controls, dialogs, charts, and report export. |
+| `src/ComponentLibrary.tsx` | Shared catalog browser, component selection, and inspection controls. |
+| `src/useSimulation.ts` | Deterministic reducer, synthetic telemetry, event history, and shared simulation/motion clock. |
+| `src/FactoryModels.tsx` | Catalog, materials, and reusable geometry for all 15 redesigned components. |
+| `src/FactoryScene.tsx` | Assembled production line, component inspector, camera, and animations. |
+| `src/ImportedScene.tsx` | Archived Gaussian renderer, unused by the current interface. |
 | `src/styles.css` | Responsive dark interface and locally bundled font imports. |
 | `scripts/convert-splats.py` | Gaussian PLY conversion and manifest generation. |
 | `PRODUCT.md` | Product purpose, implemented scope, and future integration boundaries. |
@@ -103,5 +125,6 @@ The app uses React 19, TypeScript, Vite, Three.js, React Three Fiber, Drei, and 
 - All readings, connectivity indicators, inspection accuracy, and agent events are demo values. There is no real inference, AI tool execution, command validation service, device acknowledgment, or emergency-stop integration.
 - The session starts with sample shift totals. State lives in memory in the current tab; reload or Reset discards it. Export a report to retain a copy. The activity log retains the latest 80 events; the chart retains up to 61 one-second samples.
 - The fault workflow demonstrates a control sequence and cannot establish physical safety. Any future hardware integration must use validated commands and real device acknowledgments before claiming that equipment stopped or restarted.
-- Gaussian splat rendering needs WebGL. The assembled preview uses about 2.88 MB of binary model data; opening individual components loads their full versions on demand. Rendering quality and performance depend on the browser and GPU. A rendering failure shows a fallback while the browser simulation remains available.
-- CSS transitions respect reduced-motion preferences; Three.js playback remains under the explicit pause and speed controls. This preview has not been certified for accessibility or industrial operation.
+- The current 3D view needs WebGL. It constructs meshes locally and makes no splat-model downloads. Rendering quality and performance depend on the browser and GPU. A rendering failure shows a fallback while simulation controls remain available.
+- Production totals are synthetic counter logic, not counts derived from product arrival in a bin. The shared clock keeps elapsed time aligned; it does not turn the demo into a product-tracking or throughput-validation system.
+- CSS transitions respect reduced-motion preferences. Inspector motion and automatic camera rotation start off and require explicit activation; requested rotation remains available even with reduced motion enabled. Production movement remains under the line pause and speed controls. This is not a comprehensive reduced-motion implementation or an accessibility certification.

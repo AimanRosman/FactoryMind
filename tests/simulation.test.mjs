@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, simulationReducer, getTelemetry, isLineRunning, hasFault } from '../src/useSimulation.ts'
+import { createSimulation, simulationReducer, getTelemetry, isLineRunning, hasFault, advanceSimulationClock } from '../src/useSimulation.ts'
 
 function advance(state, seconds) {
   for (let i = 0; i < seconds * 4; i++) state = simulationReducer(state, { type: 'tick', delta: 0.25 })
@@ -89,4 +89,41 @@ test('telemetry history retains the latest minute and reset discards earlier sam
   state = simulationReducer(state, { type: 'reset' })
   assert.equal(state.history.length, 1)
   assert.equal(state.history[0].elapsed, 0)
+})
+
+test('a slow visible frame advances the full elapsed time and shared motion', () => {
+  const result = advanceSimulationClock(createSimulation(), 6.25)
+  assert.equal(result.state.elapsed, 6.25)
+  assert.equal(result.motionDelta, 6.25)
+  assert.equal(result.state.produced, 1250)
+  assert.equal(result.state.history.length, 7)
+  assert.equal(result.state.history.at(-1).elapsed, 6)
+})
+
+test('a frame spanning overload recovery stops shared motion at the fault', () => {
+  const initial = simulationReducer(createSimulation(), { type: 'inject' })
+  const result = advanceSimulationClock(initial, 8)
+  assert.equal(result.state.elapsed, 8)
+  assert.equal(result.state.phase, 'fault')
+  assert.equal(result.motionDelta, 5)
+  assert.ok(result.state.logs.some(log => log.title === 'Investigating motor telemetry'))
+  assert.ok(result.state.logs.some(log => log.title === 'All stations paused'))
+  assert.equal(result.state.logs.filter(log => log.title === 'Maintenance report created').length, 1)
+  const beforeStop = advanceSimulationClock(initial, 4.93)
+  const acrossStop = advanceSimulationClock(beforeStop.state, 0.3)
+  assert.equal(acrossStop.state.phase, 'fault')
+  assert.ok(Math.abs(beforeStop.motionDelta + acrossStop.motionDelta - 5) < 1e-9)
+})
+
+test('shared motion obeys speed and remains frozen until an approved restart', () => {
+  const fast = simulationReducer(createSimulation(), { type: 'speed', value: 2 })
+  const running = advanceSimulationClock(fast, 1.25)
+  assert.equal(running.motionDelta, 2.5)
+  const stopped = simulationReducer(running.state, { type: 'pause' })
+  const paused = advanceSimulationClock(stopped, 3)
+  assert.equal(paused.motionDelta, 0)
+  assert.equal(paused.state.produced, running.state.produced)
+  assert.equal(paused.state.elapsed, 4.25)
+  const resumed = simulationReducer(paused.state, { type: 'resume' })
+  assert.equal(advanceSimulationClock(resumed, 1).motionDelta, 2)
 })
