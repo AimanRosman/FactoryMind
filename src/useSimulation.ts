@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { LOOKBACK_SECONDS, POST_STOP_SECONDS } from './incidents.ts'
+import type { IncidentCapture } from './incidents.ts'
 
 export type SimulationPhase = 'running' | 'investigating' | 'pausing' | 'paused' | 'fault' | 'ready'
 export type SimulationLog = {
@@ -10,8 +12,11 @@ export type SimulationLog = {
 }
 export type TelemetrySample = {
   elapsed: number
+  phase: SimulationPhase
   current: number
   vibration: number
+  temperature: number
+  rpm: number
 }
 export type SimulationState = {
   phase: SimulationPhase
@@ -24,12 +29,14 @@ export type SimulationState = {
   productProgress: number
   logs: SimulationLog[]
   history: TelemetrySample[]
+  incidents: IncidentCapture[]
   nextLogId: number
 }
 export type SimulationAction =
   | { type: 'tick'; delta: number }
   | { type: 'speed'; value: number }
-  | { type: 'inject' | 'pause' | 'resume' | 'clear' | 'reset' }
+  | { type: 'inject'; incidentId?: string }
+  | { type: 'pause' | 'resume' | 'clear' | 'reset' }
 
 function timestamp(elapsed: number) {
   const seconds = 9 * 3600 + 41 * 60 + Math.floor(elapsed)
@@ -40,15 +47,35 @@ function timestamp(elapsed: number) {
 export function createSimulation(): SimulationState {
   const state: SimulationState = {
     phase: 'running', speed: 1, produced: 1248, rejected: 18, elapsed: 0,
-    phaseElapsed: 0, faultElapsed: 0, productProgress: 0, nextLogId: 4, history: [],
+    phaseElapsed: 0, faultElapsed: 0, productProgress: 0, nextLogId: 4, history: [], incidents: [],
     logs: [
       { id: 1, time: '09:40:56', title: 'Digital twin initialized', detail: 'Three virtual stations loaded. Telemetry and device responses are simulated.', kind: 'info' },
       { id: 2, time: '09:40:58', title: 'All stations ready', detail: 'Motor, inspection, and sorting passed the preview readiness check.', kind: 'success' },
-      { id: 3, time: '09:41:00', title: 'Production line running', detail: 'Demo production started. Use Simulate overload to explore the recovery sequence.', kind: 'success' },
+      { id: 3, time: '09:41:00', title: 'Production line running', detail: 'Simulated production started. Use Simulate overload to explore the recovery sequence.', kind: 'success' },
     ],
   }
-  const { current, vibration } = getTelemetry(state)
-  return { ...state, history: [{ elapsed: 0, current, vibration }] }
+  return { ...state, history: [sampleTelemetry(state)] }
+}
+
+function sampleTelemetry(state: SimulationState): TelemetrySample {
+  return { elapsed: state.elapsed, phase: state.phase, ...getTelemetry(state) }
+}
+
+function recordIncidentSample(state: SimulationState, sample: TelemetrySample) {
+  return state.incidents.map((incident): IncidentCapture => {
+    if (incident.complete) return incident
+    if (incident.stoppedAt !== null) {
+      return {
+        ...incident,
+        after: [...incident.after, sample],
+        complete: sample.elapsed >= incident.stoppedAt + POST_STOP_SECONDS,
+      }
+    }
+    if (sample.phase === 'fault') {
+      return { ...incident, stoppedAt: sample.elapsed, after: [sample] }
+    }
+    return { ...incident, during: [...incident.during, sample] }
+  })
 }
 
 function addLog(state: SimulationState, title: string, detail: string, kind: SimulationLog['kind']): SimulationState {
@@ -75,18 +102,31 @@ export function simulationReducer(state: SimulationState, action: SimulationActi
       : state
     case 'inject': {
       if (state.phase !== 'running') return state
+      const next: SimulationState = { ...state, phase: 'investigating', phaseElapsed: 0, faultElapsed: 0 }
+      const trigger = sampleTelemetry(next)
+      const incident: IncidentCapture = {
+        id: action.incidentId ?? `overload-${state.nextLogId}`,
+        triggeredAt: state.elapsed,
+        stoppedAt: null,
+        complete: false,
+        before: state.history.filter((sample) => sample.elapsed >= state.elapsed - LOOKBACK_SECONDS),
+        during: [trigger],
+        after: [],
+      }
       return addLog(
-        { ...state, phase: 'investigating', phaseElapsed: 0, faultElapsed: 0 },
+        { ...next, incidents: [...state.incidents, incident] },
         'Motor overload detected',
-        'Simulated motor current and vibration are rising. Starting the demo investigation.',
+        'Simulated motor current and vibration are rising. Starting the simulated investigation.',
         'warning',
       )
     }
     case 'pause': {
       if (!isLineRunning(state.phase)) return state
       const fault = hasFault(state.phase)
+      const next: SimulationState = { ...state, phase: fault ? 'fault' : 'paused', phaseElapsed: 0 }
+      if (fault) next.incidents = recordIncidentSample(next, sampleTelemetry(next))
       return addLog(
-        { ...state, phase: fault ? 'fault' : 'paused', phaseElapsed: 0 },
+        next,
         'Production paused by operator',
         fault ? 'The preview line is stopped. Clear the motor fault before approving a restart.' : 'All three virtual stations are paused. Production counters and conveyor motion are stopped.',
         'action',
@@ -97,7 +137,7 @@ export function simulationReducer(state: SimulationState, action: SimulationActi
       return addLog(
         { ...state, phase: 'running', phaseElapsed: 0, faultElapsed: 0 },
         state.phase === 'ready' ? 'Recovery approved · production resumed' : 'Production resumed',
-        'Operator approved the demo restart. All three virtual stations are running.',
+        'Operator approved the simulated restart. All three virtual stations are running.',
         'success',
       )
     }
@@ -128,18 +168,23 @@ export function simulationReducer(state: SimulationState, action: SimulationActi
         }
       }
       if (state.phase === 'investigating' && state.faultElapsed < 1.8 && next.faultElapsed >= 1.8) {
-        next = addLog(next, 'Investigating motor telemetry', 'Demo tool: get_sensor_history() · rising current and vibration indicate a motor overload.', 'info')
+        next = addLog(next, 'Investigating motor telemetry', 'Simulated tool: get_sensor_history() · rising current and vibration indicate a motor overload.', 'info')
       }
       if (state.phase === 'investigating' && next.faultElapsed >= 3) {
-        next = addLog({ ...next, phase: 'pausing', phaseElapsed: 0 }, 'Coordinating production pause', 'Demo tool: request_production_pause() · simulated commands sent to all three stations.', 'action')
+        next = addLog({ ...next, phase: 'pausing', phaseElapsed: 0 }, 'Coordinating production pause', 'Simulated tool: request_production_pause() · simulated commands sent to all three stations.', 'action')
       }
       if (state.phase === 'pausing' && next.faultElapsed >= 5) {
         next = addLog({ ...next, phase: 'fault', phaseElapsed: 0 }, 'All stations paused', 'Simulated acknowledgments: motor ✓ inspection ✓ sorting ✓. No physical devices are connected.', 'success')
-        next = addLog(next, 'Maintenance report created', 'Demo incident recorded. Clear the overload, then approve restart to recover the line.', 'info')
+        next = addLog(next, 'Capturing post-stop telemetry', 'Recording the readings after the simulated stop for the incident report.', 'info')
       }
-      if (Math.floor(next.elapsed) > Math.floor(state.elapsed)) {
-        const { current, vibration } = getTelemetry(next)
-        next.history = [...state.history, { elapsed: next.elapsed, current, vibration }].slice(-61)
+      const sampled = Math.floor(next.elapsed) > Math.floor(state.elapsed)
+      const stopped = next.phase === 'fault' && state.phase !== 'fault'
+      if (sampled || stopped) {
+        const sample = sampleTelemetry(next)
+        if (sampled) next.history = [...state.history, sample].slice(-61)
+        if (state.incidents.some((incident) => !incident.complete)) {
+          next.incidents = recordIncidentSample(next, sample)
+        }
       }
       return next
     }
@@ -244,7 +289,7 @@ export function useSimulation() {
     publish()
   }, [advanceTo, publish])
   const setSpeed = useCallback((value: number) => dispatch({ type: 'speed', value }), [dispatch])
-  const injectFault = useCallback(() => dispatch({ type: 'inject' }), [dispatch])
+  const injectFault = useCallback(() => dispatch({ type: 'inject', incidentId: crypto.randomUUID() }), [dispatch])
   const pause = useCallback(() => dispatch({ type: 'pause' }), [dispatch])
   const resume = useCallback(() => dispatch({ type: 'resume' }), [dispatch])
   const clearFault = useCallback(() => dispatch({ type: 'clear' }), [dispatch])

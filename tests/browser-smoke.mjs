@@ -41,6 +41,11 @@ async function waitForModels(index) {
   await page.locator(selector).waitFor({ timeout: 30000 })
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
 }
+async function openComponentLibrary() {
+  const navigation = page.getByRole('navigation', { name: 'Workspace' })
+  await navigation.getByRole('button', { name: 'Overview', exact: true }).click()
+  await page.getByRole('button', { name: '15 components', exact: true }).click()
+}
 async function assertNoWorkers(label) {
   const targets = await browserCDP.send('Target.getTargets')
   const count = targets.targetInfos.filter(target => target.type === 'worker').length
@@ -231,7 +236,8 @@ try {
     await waitText('.metric-status', 'Running normally')
   })
   await check('All 15 redesigned components render individually', async () => {
-    await page.getByRole('button', { name: '15 components', exact: true }).click()
+    assert.equal(await page.getByRole('navigation').getByRole('button', { name: '3D assets', exact: true }).count(), 0)
+    await openComponentLibrary()
     await page.getByRole('heading', { name: 'Component library', exact: true }).waitFor()
     assert.equal(await page.locator('.asset-list button').count(), 15)
     assert.equal(await page.getByRole('button', { name: 'Auto rotate', exact: true }).getAttribute('aria-pressed'), 'false')
@@ -252,7 +258,7 @@ try {
     await capturePage('library-desktop.png')
   })
   await check('Component motion animates and holds while paused', async () => {
-    await page.locator('nav').getByRole('button', { name: '3D assets', exact: true }).click()
+    await openComponentLibrary()
     await page.locator('.asset-list button').nth(2).click()
     await waitForModels(2)
     const stationaryMotor = await captureCanvas('motor-stationary.png')
@@ -277,7 +283,7 @@ try {
     assert.equal(pauseDifference.changed, 0, `Paused motor pixels changed: ${JSON.stringify(pauseDifference)}`)
   })
   await check('Component orbit, automatic rotation, and reset controls work', async () => {
-    await page.locator('nav').getByRole('button', { name: '3D assets', exact: true }).click()
+    await openComponentLibrary()
     await page.locator('.asset-list button').nth(2).click()
     await waitForModels(2)
     const rotation = page.getByRole('button', { name: 'Auto rotate', exact: true })
@@ -331,7 +337,7 @@ try {
     await capturePage('mobile.png')
   })
   await check('Mobile component library remains usable', async () => {
-    await page.locator('nav').getByRole('button', { name: '3D assets', exact: true }).click()
+    await openComponentLibrary()
     await page.locator('.asset-list button').nth(2).click()
     await waitForModels(2)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Library overflow at 390px')

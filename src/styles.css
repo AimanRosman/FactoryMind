@@ -23,4 +23,29 @@
 .asset-view-tools button[aria-pressed="true"]{background:#304139;border-color:#91ae9d66;color:#d0e0d4}
 .asset-description .asset-caption{color:#a4b0b3;font-size:10px;margin:20px 0 0}
 .asset-meta{color:#a3baad}
+.incident-panel{margin-bottom:20px}
+.incident-select{display:flex;align-items:center;gap:8px;font-size:11px;color:#aeb9b9}
+.incident-select select,.incident-cause-form input{border:1px solid #ffffff20;border-radius:6px;background:#151b1e;color:#dde3e0;padding:8px 10px;font:inherit}
+.incident-status,.incident-detail{padding:16px 20px;color:#aeb9b9;font-size:12px;line-height:1.65}
+.incident-status{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.incident-status p{margin:0}
+.incident-report-heading{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.incident-report-heading h3{margin:0;color:#e0e5e2;font-size:16px}
+.incident-report-heading .status-pill{font-size:10px}
+.incident-detail h4{margin:18px 0 4px;color:#dde3e0;font-size:12px}
+.incident-detail p,.incident-detail ul{margin:4px 0 12px}
+.incident-detail ul{padding-left:18px}
+.incident-suggestions li+li{margin-top:4px}
+.incident-suggestions span{margin-left:8px;color:#a7bea9}
+.incident-telemetry{margin:16px 0;border-block:1px solid var(--line);padding:10px 0}
+.incident-telemetry summary{color:#d4dcd7;cursor:pointer}
+.incident-table-scroll{overflow:auto}
+.incident-telemetry table{border-collapse:collapse;width:100%;font-size:11px;font-variant-numeric:tabular-nums}
+.incident-telemetry caption{text-align:left;color:#9eafb2;padding:8px 0}
+.incident-telemetry th,.incident-telemetry td{white-space:nowrap;text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.incident-cause-form>label{display:block;margin-bottom:6px;color:#dde3e0;font-weight:600}
+.incident-cause-form>div{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.incident-cause-form input{flex:1;min-width:0}
+.incident-cause-form .button:disabled{opacity:.55}
+@media(max-width:520px){.incident-panel>.panel-heading{flex-wrap:wrap}.incident-status,.incident-detail{padding-inline:12px}.incident-cause-form input{flex-basis:100%}.incident-select select{max-width:175px}}
 @media(max-width:760px){.component-link{font-size:9px;padding-inline:4px}.asset-view-tools{left:10px;right:10px;gap:6px}.asset-view-tools .button{padding:9px;font-size:10px}.twin-panel>.panel-heading{flex-wrap:wrap}.twin-panel>.panel-heading .panel-title{flex:1}.twin-panel>.panel-heading .tiny-tag{display:none}.twin-panel>.panel-heading .panel-tools{margin-left:auto}}

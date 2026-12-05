@@ -28,7 +28,7 @@ test('overload pauses the production line and requires fault clearance plus expl
   state = simulationReducer(state, { type: 'resume' })
   assert.equal(state.phase, 'running')
   assert.equal(hasFault(state.phase), false)
-  assert.ok(state.logs.some(log => log.title === 'Maintenance report created'))
+  assert.ok(state.logs.some(log => log.title === 'Capturing post-stop telemetry'))
 })
 
 test('manual pause freezes production and resume restores it', () => {
@@ -70,15 +70,15 @@ test('speed is bounded and deterministically changes throughput', () => {
 
 test('telemetry history samples actual readings once per second without invented prehistory', () => {
   let state = createSimulation()
-  assert.deepEqual(state.history, [{ elapsed: 0, current: getTelemetry(state).current, vibration: getTelemetry(state).vibration }])
+  assert.deepEqual(state.history, [{ elapsed: 0, phase: 'running', ...getTelemetry(state) }])
   state = advance(state, 0.75)
   assert.equal(state.history.length, 1)
   state = advance(state, 0.25)
   assert.equal(state.history.length, 2)
-  assert.deepEqual(state.history.at(-1), { elapsed: 1, current: getTelemetry(state).current, vibration: getTelemetry(state).vibration })
+  assert.deepEqual(state.history.at(-1), { elapsed: 1, phase: 'running', ...getTelemetry(state) })
   state = simulationReducer(state, { type: 'pause' })
   state = advance(state, 1)
-  assert.deepEqual(state.history.at(-1), { elapsed: 2, current: 0.08, vibration: 0.02 })
+  assert.deepEqual(state.history.at(-1), { elapsed: 2, phase: 'paused', ...getTelemetry(state) })
 })
 
 test('telemetry history retains the latest minute and reset discards earlier samples', () => {
@@ -108,11 +108,26 @@ test('a frame spanning overload recovery stops shared motion at the fault', () =
   assert.equal(result.motionDelta, 5)
   assert.ok(result.state.logs.some(log => log.title === 'Investigating motor telemetry'))
   assert.ok(result.state.logs.some(log => log.title === 'All stations paused'))
-  assert.equal(result.state.logs.filter(log => log.title === 'Maintenance report created').length, 1)
+  assert.equal(result.state.logs.filter(log => log.title === 'Capturing post-stop telemetry').length, 1)
   const beforeStop = advanceSimulationClock(initial, 4.93)
   const acrossStop = advanceSimulationClock(beforeStop.state, 0.3)
   assert.equal(acrossStop.state.phase, 'fault')
   assert.ok(Math.abs(beforeStop.motionDelta + acrossStop.motionDelta - 5) < 1e-9)
+})
+
+test('captures a rolling baseline, trigger, stop, and post-stop readings across a restart', () => {
+  const warmed = advanceSimulationClock(createSimulation(), 34.25).state
+  const triggered = simulationReducer(warmed, { type: 'inject' })
+  const stopped = advanceSimulationClock(triggered, 5).state
+  const restarted = simulationReducer(simulationReducer(stopped, { type: 'clear' }), { type: 'resume' })
+  const complete = advanceSimulationClock(restarted, 6).state.incidents[0]
+  assert.equal(complete.before[0].elapsed, 5)
+  assert.equal(complete.during[0].elapsed, 34.25)
+  assert.equal(complete.stoppedAt, 39.25)
+  assert.equal(complete.after[0].rpm, 0)
+  assert.equal(complete.after.at(-1).phase, 'running')
+  assert.ok(complete.after.at(-1).elapsed >= 44.25)
+  assert.equal(complete.complete, true)
 })
 
 test('shared motion obeys speed and remains frozen until an approved restart', () => {

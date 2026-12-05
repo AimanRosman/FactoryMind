@@ -1,0 +1,155 @@
+.heading-actions-with-chat {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.incident-chat {
+  max-width: 950px;
+}
+
+.chat-empty {
+  padding: clamp(20px, 4vw, 44px) clamp(14px, 3vw, 26px);
+  color: #c8d3d0;
+  font-size: 14px;
+}
+
+.chat-empty p {
+  margin: 0 0 14px;
+}
+
+.chat-prompts,
+.chat-transcript ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chat-prompts .button {
+  min-height: 36px;
+  white-space: normal;
+  text-align: left;
+}
+
+.chat-transcript[tabindex] {
+  max-height: clamp(240px, 54dvh, 540px);
+  padding: 18px clamp(14px, 3vw, 26px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.chat-transcript:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.chat-transcript ol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-bubble {
+  align-self: flex-start;
+  max-width: min(88%, 680px);
+  padding: 11px 14px;
+  border: 1px solid #ffffff13;
+  border-radius: 10px;
+  background: #1d2528;
+  color: #e0e7e4;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble-user {
+  align-self: flex-end;
+  border-color: #dc896850;
+  background: #3b2a24;
+}
+
+.chat-bubble strong,
+.chat-form label {
+  color: #b8c9c5;
+  font-size: 12px;
+}
+
+.chat-bubble-user strong {
+  color: #e7ac92;
+}
+
+.chat-bubble p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+
+.chat-download {
+  display: inline-flex;
+  margin-top: 10px;
+}
+
+.chat-form {
+  display: grid;
+  gap: 8px;
+  padding: 16px clamp(14px, 3vw, 26px);
+  border-top: 1px solid var(--line);
+}
+
+.chat-feedback {
+  margin: 0;
+  color: #b8c9c5;
+  font-size: 13px;
+}
+
+.chat-feedback.text-warning {
+  color: var(--amber);
+}
+
+.chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.chat-composer textarea {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #ffffff28;
+  border-radius: 6px;
+  padding: 9px 11px;
+  background: #121719;
+  color: #e0e7e4;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.chat-composer textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.chat-composer .button {
+  min-height: 44px;
+}
+
+@media (max-width: 520px) {
+  .chat-bubble {
+    max-width: 100%;
+  }
+
+  .chat-composer {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .chat-composer textarea {
+    flex-basis: 100%;
+  }
+}
