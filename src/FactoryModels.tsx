@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
+import { sortingGate, sortingGateAngle } from './sortingGate'
 
 type Vec3 = [number, number, number]
 export type ModelProps = {
@@ -29,7 +30,7 @@ export const modelCatalog: ModelDefinition[] = [
   { index: 1, id: 'object_1', name: 'Guided conveyor', category: 'Transport', description: 'An inspection conveyor with elevated guide rails, adjustable supports and a compact photoelectric sensor.', size: [3.6, 1.36, 1.47] },
   { index: 2, id: 'object_2', name: 'Motor & gearbox', category: 'Drive', description: 'A finned blue motor, rotating cooling fan and ivory gearbox, mounted on a steel base with a guarded output shaft.', size: [1.62, 0.91, 0.85] },
   { index: 3, id: 'object_3', name: 'Status tower light', category: 'Control', description: 'A three-segment signal tower. Green indicates running, amber indicates paused, and red indicates a fault.', size: [0.23, 0.94, 0.23] },
-  { index: 4, id: 'object_4', name: 'Sorting gate', category: 'Sorting', description: 'An ivory actuator enclosure and a copper diverter arm. The arm pivots to direct rejected cartons into the side lane.', size: [1.13, 0.88, 1.43] },
+  { index: 4, id: 'object_4', name: 'Sorting gate', category: 'Sorting', description: 'An ivory actuator enclosure and a copper diverter arm. The arm pivots to direct rejected cartons into the side lane.', size: [1.42, 0.88, 1.34] },
   { index: 5, id: 'object_5', name: 'Inspection camera', category: 'Inspection', description: 'A downward-facing vision camera with a recessed lens, cooling fins, mounting bracket and a status indicator.', size: [0.48, 0.50, 0.49] },
   { index: 6, id: 'object_6', name: 'Controller enclosure', category: 'Control', description: 'An ivory control cabinet with a recessed display, start and stop controls, service handle and ventilation slots.', size: [0.69, 1.10, 0.53] },
   { index: 7, id: 'object_7', name: 'Emergency stop', category: 'Control', description: 'A red mushroom button on a yellow safety collar and a bolted metal enclosure. A visual component in this simulated line.', size: [0.32, 0.25, 0.29] },
@@ -184,7 +185,7 @@ function SortingGate(props: ModelProps) {
   useMotion(props, time => {
     const cycle = (time % 6) / 6
     const demoOpen = THREE.MathUtils.smoothstep(cycle, 0.24, 0.32) * (1 - THREE.MathUtils.smoothstep(cycle, 0.57, 0.68))
-    if (arm.current) arm.current.rotation.y = -0.15 - 0.65 * (props.gateOpen?.current ?? demoOpen)
+    if (arm.current) arm.current.rotation.y = sortingGateAngle(props.gateOpen?.current ?? demoOpen)
   })
   return <group>
     <ModelHousing position={[0, 0.435, 0]} size={[1.06, 0.87, 0.48]} radius={0.045} />
@@ -193,10 +194,10 @@ function SortingGate(props: ModelProps) {
     {[-0.33, 0.33].map(x => <Bolt key={x} position={[x, 0.66, 0.273]} />)}
     <ModelCylinder position={[-0.17, 0.55, 0.44]} radius={0.14} length={0.38} color="#82979e" rotation={[0, 0, 0]} />
     <ModelCylinder position={[-0.17, 0.78, 0.44]} radius={0.085} length={0.12} color="#d2d8ce" rotation={[0, 0, 0]} />
-    <group ref={arm} position={[-0.17, 0.60, 0.44]}>
-      <ModelHousing position={[-0.30, 0, 0.34]} size={[0.11, 0.22, 1.1]} color={c.orange} radius={0.025} />
-      <ModelBlock position={[-0.36, 0.025, 0.35]} size={[0.018, 0.07, 0.83]} color="#e9b58a" shadow={false} />
-      <ModelBlock position={[-0.15, 0, 0.01]} size={[0.30, 0.08, 0.09]} color="#8b9b9e" />
+    <group ref={arm} position={sortingGate.hinge}>
+      <ModelHousing position={[sortingGate.armLength / 2, 0, 0]} size={[sortingGate.armLength, 0.22, sortingGate.armThickness]} color={c.orange} radius={0.025} />
+      <ModelBlock position={[0.57, 0.025, 0.06]} size={[0.83, 0.07, 0.018]} color="#e9b58a" shadow={false} />
+      <ModelBlock position={[0.10, 0, 0]} size={[0.30, 0.08, 0.09]} color="#8b9b9e" />
     </group>
     <ModelBlock position={[0.22, 0.78, 0.25]} size={[0.16, 0.025, 0.012]} color={props.running ? c.green : c.yellow} shadow={false} />
   </group>

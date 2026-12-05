@@ -5,6 +5,7 @@ import { SceneLabel } from './SceneLabel'
 import { FactoryModel, modelCatalog } from './FactoryModels'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import { sortingGate, sortingGateDeployment } from './sortingGate'
 
 export type MachineId = 'motor' | 'inspection' | 'sorting'
 type Vec3 = [number, number, number]
@@ -92,9 +93,7 @@ function Timeline({ motion, external, running, speed, gateOpen }: { motion: Moti
   useFrame((_, delta) => {
     if (!external && running) motion.current += delta * speed
     const rejectPosition = productTravel(motion.current, 3)
-    const opening = smooth((rejectPosition - 2.65) / 0.55)
-    const closing = 1 - smooth((rejectPosition - 4.1) / 0.45)
-    gateOpen.current = opening * closing
+    gateOpen.current = sortingGateDeployment(rejectPosition)
   }, -1)
   return null
 }
@@ -104,11 +103,11 @@ function Products({ motion }: { motion: MotionRef }) {
   useFrame(() => {
     group.current?.children.forEach((carton, index) => {
       const distance = productTravel(motion.current, index)
-      const reject = index === 3 && distance > 3.15
+      const reject = index === 3 && distance > sortingGate.turnStart
       if (reject) {
-        const turn = smooth((distance - 3.15) / 0.65)
+        const turn = smooth((distance - sortingGate.turnStart) / sortingGate.turnLength)
         const lane = THREE.MathUtils.clamp((distance - 3.8) / 1.85, 0, 1)
-        carton.position.set(3.15 + 0.65 * turn, 1.075 - 0.78 * smooth((distance - 4.95) / 0.7), 0.42 * turn + 2.15 * lane)
+        carton.position.set(sortingGate.turnStart + sortingGate.turnLength * turn, 1.075 - 0.78 * smooth((distance - 4.95) / 0.7), sortingGate.turnOffset * turn + 2.15 * lane)
         carton.rotation.y = turn * Math.PI / 2
       } else {
         const delivery = smooth((distance - 5.35) / 0.8)
@@ -183,9 +182,9 @@ function Assembly({ running, fault, selected, onSelect, showLabels, motion, gate
     </group>
     <group {...station('sorting')}>
       <group position={[3.6, 0, 0]}><FactoryModel index={0} running={running} motion={motion} /></group>
-      <group position={[3.8, 0.69, -0.92]}><FactoryModel index={4} running={running} motion={motion} gateOpen={gateOpen} /></group>
-      <group position={[4.13, 1.59, -0.92]}><FactoryModel index={3} running={running} /></group>
-      {[-0.4, 0.4].map(x => <Block key={x} position={[3.8 + x, 0.37, -0.92]} size={[0.1, 0.7, 0.1]} color={colors.frame} />)}
+      <group position={sortingGate.mount}><FactoryModel index={4} running={running} motion={motion} gateOpen={gateOpen} /></group>
+      <group position={[sortingGate.mount[0] + 0.33, 1.59, -0.92]}><FactoryModel index={3} running={running} /></group>
+      {[-0.4, 0.4].map(x => <Block key={x} position={[sortingGate.mount[0] + x, 0.37, -0.92]} size={[0.1, 0.7, 0.1]} color={colors.frame} />)}
       <group position={[3.8, 0, 1.37]}><FactoryModel index={9} /></group>
       {/* Bearing rails bridge the frame's 0.91m top to the roller axles at 1.02m. */}
       <group name="rejection-roller-bearings" position={[3.8, 0, 1.37]}>
