@@ -9,3 +9,5 @@ test-results/
 *.tsbuildinfo
 screenshots/
 .factorymind/
+
+.vercel/

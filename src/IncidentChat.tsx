@@ -4,6 +4,7 @@ import { ArrowDownToLine, MessageSquare, Send } from 'lucide-react'
 import type { IncidentChatResponse, IncidentChatTurn } from './incidents'
 import { incidentRequest } from './useIncidentReports'
 import './incident-chat.css'
+import { downloadHostedPdf, isHostedDemo } from './hostedIncidents'
 
 type ChatMessage = IncidentChatTurn & Pick<IncidentChatResponse, 'pdf'>
 
@@ -15,6 +16,14 @@ const suggestedQuestions = [
 const pdfPath = /^\/api\/incidents\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}\/pdf$/i
 
 function ChatBubble({ message }: { message: ChatMessage }) {
+  const [downloadError, setDownloadError] = useState('')
+  const [downloading, setDownloading] = useState(false)
+  async function download() {
+    setDownloadError(''); setDownloading(true)
+    try { await downloadHostedPdf(message.pdf!.url.split('/')[3]) }
+    catch (error) { setDownloadError(error instanceof Error ? error.message : 'Could not create the PDF.') }
+    finally { setDownloading(false) }
+  }
   const fromUser = message.role === 'user'
   const pdf = message.pdf
   return (
@@ -22,10 +31,13 @@ function ChatBubble({ message }: { message: ChatMessage }) {
       <strong>{fromUser ? 'You' : 'FactoryMind'}</strong>
       <p>{message.text}</p>
       {pdf && pdfPath.test(pdf.url) ? (
-        <a className="button chat-download" href={pdf.url} download={pdf.fileName}>
+        isHostedDemo ? <button className="button chat-download" type="button" onClick={() => void download()} disabled={downloading}>
+          <ArrowDownToLine size={15} aria-hidden="true" /> {downloading ? 'Preparing PDF…' : 'Download report PDF'}
+        </button> : <a className="button chat-download" href={pdf.url} download={pdf.fileName}>
           <ArrowDownToLine size={15} aria-hidden="true" /> Download report PDF
         </a>
       ) : null}
+      {downloadError && <p role="alert">{downloadError}</p>}
     </li>
   )
 }

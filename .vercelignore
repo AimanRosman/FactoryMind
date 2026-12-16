@@ -1,0 +1,5 @@
+.factorymind
+.env*
+!.env.example
+screenshots
+test-results

@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import { createIncidentApi } from './server/incidentReports'
 
 export default defineConfig(({ mode }) => {
+  const hosted = mode === 'hosted'
   const env = loadEnv(mode, process.cwd(), ['OPENAI_', 'FACTORYMIND_'])
   const incidentApi = createIncidentApi({
     databasePath: env.FACTORYMIND_DB_PATH || resolve('.factorymind', 'incidents.sqlite'),
@@ -23,16 +24,17 @@ export default defineConfig(({ mode }) => {
     },
   })
   return {
+    define: { __HOSTED_DEMO__: JSON.stringify(hosted) },
     plugins: [
       react(),
       {
         name: 'factorymind-incidents',
         configureServer(server) {
-          server.middlewares.use(incidentApi.middleware)
+          if (!hosted) server.middlewares.use(incidentApi.middleware)
           server.httpServer?.once('close', incidentApi.close)
         },
         configurePreviewServer(server) {
-          server.middlewares.use(incidentApi.middleware)
+          if (!hosted) server.middlewares.use(incidentApi.middleware)
           server.httpServer.once('close', incidentApi.close)
         },
       },

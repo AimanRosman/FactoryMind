@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { IncidentCapture, IncidentReport } from './incidents'
+import { hostedIncidentRequest, isHostedDemo } from './hostedIncidents'
 
 export async function incidentRequest<T>(path = '', method = 'GET', body?: unknown): Promise<T> {
+  if (isHostedDemo) return hostedIncidentRequest<T>(path, method, body)
   const response = await fetch(`/api/incidents${path}`, {
     method,
     ...(body === undefined ? {} : {
