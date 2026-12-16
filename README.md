@@ -4,6 +4,8 @@ An interactive factory operator workspace: explore a three-station production li
 
 **React 19 · TypeScript · Vite · Three.js · React Three Fiber · Node.js 24**
 
+[**Try the live demo →**](https://factorymind-mu.vercel.app/)
+
 ![FactoryMind dashboard showing a three-station production line, telemetry and simulation controls](public/factorymind-preview.webp)
 
 > This is a simulation. Machine readings, inspection figures, device status and control acknowledgments are synthetic. FactoryMind does not connect to or control physical machinery.
@@ -157,14 +159,16 @@ npm run build
 npm run build:demo
 ~~~
 
-With a server running, `npm run test:browser` exercises the simulator and scene. Set `PREVIEW_URL` for a non-default URL and `CHROMIUM_PATH` to your installed Chromium executable; the script otherwise defaults to `/usr/bin/chromium`. Browser screenshots go to ignored `test-results/`.
+With a server running, `npm run test:browser` exercises the simulator and scene. Set `PREVIEW_URL` for a non-default URL and `CHROMIUM_PATH` to your installed Chromium executable; the script uses system Chromium when available, otherwise Playwright’s installed Chromium (`npx playwright install chromium`). Browser screenshots go to ignored `test-results/`.
+
+With a server running, `npm run test:graphics` checks graphics context loss/restoration, a failed startup followed by compatibility retry, and preservation of simulation state. It uses the same `PREVIEW_URL` and `CHROMIUM_PATH` options.
 
 ## Scope and limits
 
 - This is an operator-workflow prototype, not a safety system, calibrated digital twin, CAD tool, or production controller.
 - Counters, inspection yield, throughput and acknowledgments are simulated and do not establish measured performance.
 - Cause suggestions are hypotheses until an engineer records a diagnosis. AI reporting does not approve restart.
-- 3D rendering needs WebGL; a rendering failure leaves simulation controls available with a fallback message.
+- 3D rendering needs WebGL 2. If startup fails, use **Retry in compatibility mode** for lower resolution, no antialiasing and no shadows. Technical details show the actual error. A lost graphics context shows a recovery overlay; simulation and reports remain available. If WebGL 2 is disabled, enable graphics acceleration in the browser’s System settings and relaunch it.
 - Real telemetry/MQTT, validated hardware commands, acknowledgments, offline handling and a shared multi-user backend are future work.
 
 For product and visual context, see [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md). The 15 active components are procedural meshes. Original Gaussian-splat conversions remain archived in `public/models/`; the current interface does not load them. See [the archive and conversion notes](docs/LOCAL_INTEGRATIONS.md#original-asset-archive) for source-asset tooling.

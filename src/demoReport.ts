@@ -13,4 +13,3 @@ export function demoReport(capture: IncidentCapture): ReportText {
     possibleCauses: ['A conveyor obstruction or increased mechanical load could explain an overload. The engineer can confirm the cause after reviewing the scenario.'],
   }
 }
-

@@ -17,7 +17,7 @@ export function SceneLabel({ position, text, color = '#78c59f', active = false, 
   const label = useMemo(() => {
     const canvas = document.createElement('canvas')
     const context = canvas.getContext('2d')
-    if (!context) throw new Error('The 3D preview requires Canvas 2D support for station labels.')
+    if (!context) return null
 
     const font = '600 48px Arial, sans-serif'
     context.font = font
@@ -27,7 +27,8 @@ export function SceneLabel({ position, text, color = '#78c59f', active = false, 
     context.textBaseline = 'middle'
 
     context.beginPath()
-    context.roundRect(2, 2, canvas.width - 4, canvas.height - 4, 14)
+    if (typeof context.roundRect === 'function') context.roundRect(2, 2, canvas.width - 4, canvas.height - 4, 14)
+    else context.rect(2, 2, canvas.width - 4, canvas.height - 4)
     context.fillStyle = active ? 'rgba(58, 48, 40, 0.97)' : 'rgba(24, 30, 33, 0.94)'
     context.fill()
     context.lineWidth = 3
@@ -49,7 +50,8 @@ export function SceneLabel({ position, text, color = '#78c59f', active = false, 
     return { texture, aspect: canvas.width / canvas.height }
   }, [displayedText, color, active])
 
-  useEffect(() => () => label.texture.dispose(), [label])
+  useEffect(() => () => label?.texture.dispose(), [label])
+  if (!label) return null
   const height = compact && compactText ? 0.46 : 0.42
   return <sprite position={position} scale={[height * label.aspect, height, 1]} renderOrder={1000} raycast={() => {}}>
     <spriteMaterial map={label.texture} transparent depthTest={false} depthWrite={false} toneMapped={false} />

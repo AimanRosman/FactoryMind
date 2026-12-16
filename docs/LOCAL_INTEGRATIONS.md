@@ -176,7 +176,7 @@ With the application running on port 3000 and Chromium installed:
 npm run test:browser
 ```
 
-The Playwright smoke script defaults to `/usr/bin/chromium`. Set `CHROMIUM_PATH` to another Chromium executable or `PREVIEW_URL` to another running preview URL. It launches Chromium headlessly with software-rendering flags for this environment. Its 17 browser checks exercise the scene, all 15 component inspectors, pause/recovery, station selection, camera tools, preferences, report export, desktop/mobile layout, resource cleanup, and uncaught browser errors. Screenshots are written to the ignored `test-results/` directory.
+The Playwright smoke script uses system Chromium when available, otherwise Playwright’s installed Chromium (`npx playwright install chromium`). Set `CHROMIUM_PATH` to another Chromium executable or `PREVIEW_URL` to another running preview URL. It launches Chromium headlessly with software-rendering flags for this environment. Its 17 browser checks exercise the scene, all 15 component inspectors, pause/recovery, station selection, camera tools, preferences, report export, desktop/mobile layout, resource cleanup, and uncaught browser errors. Screenshots are written to the ignored `test-results/` directory.
 
 ## Implementation map
 

@@ -6,6 +6,7 @@ import { FactoryModel, modelCatalog } from './FactoryModels'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { sortingGate, sortingGateDeployment } from './sortingGate'
+import { SceneRecovery } from './SceneRecovery'
 
 export type MachineId = 'motor' | 'inspection' | 'sorting'
 type Vec3 = [number, number, number]
@@ -279,17 +280,39 @@ function Scene({ onReady, ...props }: FactorySceneProps & { onReady: () => void 
   </>
 }
 
-export default function FactoryScene(props: FactorySceneProps) {
+function SceneCanvas({ compatible, ...props }: FactorySceneProps & { compatible: boolean }) {
   const [readyKey, setReadyKey] = useState<string | number | null>(null)
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)
+  const [contextLost, setContextLost] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (!canvas) return
+    const lost = (event: Event) => { event.preventDefault(); setContextLost(true) }
+    const restored = () => setContextLost(false)
+    canvas.addEventListener('webglcontextlost', lost)
+    canvas.addEventListener('webglcontextrestored', restored)
+    return () => {
+      canvas.removeEventListener('webglcontextlost', lost)
+      canvas.removeEventListener('webglcontextrestored', restored)
+    }
+  }, [canvas])
   useEffect(() => () => { document.body.style.cursor = 'auto' }, [])
   const inspector = props.assetIndex !== undefined && props.assetIndex !== null
   const sceneKey = inspector ? props.assetIndex! : 'assembly'
-  return <div data-models-ready={readyKey === sceneKey} data-model-index={sceneKey} style={{ width: '100%', height: '100%', position: 'relative' }}>
-    <Canvas shadows dpr={[1, 1.7]} camera={{ position: [9, 7.3, 10.7], fov: 38, near: 0.1, far: 100 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }} style={{ width: '100%', height: '100%', touchAction: 'none' }}
+  return <div data-models-ready={!contextLost && readyKey === sceneKey} data-model-index={sceneKey} style={{ width: '100%', height: '100%', position: 'relative' }}>
+    <Canvas key={attempt} shadows={!compatible && attempt === 0} dpr={compatible || attempt > 0 ? 1 : [1, 1.5]} camera={{ position: [9, 7.3, 10.7], fov: 38, near: 0.1, far: 100 }}
+      gl={{ antialias: !compatible && attempt === 0, alpha: true, powerPreference: 'default' }} style={{ width: '100%', height: '100%', touchAction: 'none' }}
       fallback={<div style={{ padding: 32, color: '#c4ceca' }}>The 3D preview requires a browser with WebGL enabled.</div>}
-      onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.12 }}>
+      onCreated={({ gl }) => { setCanvas(gl.domElement); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.12 }}>
       <Suspense fallback={null}><Scene key={sceneKey} {...props} onReady={() => setReadyKey(sceneKey)} /></Suspense>
     </Canvas>
+    {contextLost && <div className="scene-context-recovery" role="status">
+      <strong>3D rendering paused</strong><p>Waiting for the browser to restore its graphics connection.</p>
+      <button className="button" type="button" onClick={() => { setContextLost(false); setReadyKey(null); setAttempt(value => value + 1) }}>Retry 3D</button>
+    </div>}
   </div>
+}
+
+export default function FactoryScene(props: FactorySceneProps) {
+  return <SceneRecovery>{compatible => <SceneCanvas {...props} compatible={compatible} />}</SceneRecovery>
 }

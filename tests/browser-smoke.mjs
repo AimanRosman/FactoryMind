@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { chromium } from 'playwright'
 
@@ -7,7 +9,7 @@ const baseURL = process.env.PREVIEW_URL || 'http://127.0.0.1:3000'
 const outputDir = new URL('../test-results/redesign/', import.meta.url)
 await mkdir(new URL('components/', outputDir), { recursive: true })
 const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+  executablePath: process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : chromium.executablePath()),
   headless: true,
   args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage'],
 })
@@ -89,7 +91,7 @@ async function capturePage(filename) {
   await page.evaluate(() => window.scrollTo(0, 0))
   await settleFrames()
   assert.equal(await page.evaluate(() => window.scrollY), 0, 'Full-page capture must begin at the document top')
-  await page.screenshot({ path: new URL(filename, outputDir).pathname, fullPage: true })
+  await page.screenshot({ path: fileURLToPath(new URL(filename, outputDir)), fullPage: true })
 }
 async function captureCanvas(filename) {
   const png = await page.locator('canvas').screenshot()
@@ -251,7 +253,7 @@ try {
       assert.equal(await page.locator('.scene-fallback').count(), 0)
       const signature = await renderedCanvasSignature()
       componentCaptures.push({ index, name, ...signature })
-      await page.locator('.asset-canvas').screenshot({ path: new URL(`components/object_${index}.png`, outputDir).pathname })
+      await page.locator('.asset-canvas').screenshot({ path: fileURLToPath(new URL(`components/object_${index}.png`, outputDir)) })
     }
     assert.equal(new Set(componentCaptures.map(capture => capture.hash)).size, 15, 'Some component renders are identical')
     await assertNoWorkers('after all 15 component previews')
@@ -320,7 +322,7 @@ try {
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.getByRole('button', { name: 'Reset camera', exact: true }).click()
     await waitForModels()
-    await page.locator('.scene-wrap').screenshot({ path: new URL('assembly-reference.png', outputDir).pathname })
+    await page.locator('.scene-wrap').screenshot({ path: fileURLToPath(new URL('assembly-reference.png', outputDir)) })
   })
   await check('Mobile layout and controls remain usable', async () => {
     await page.locator('nav').getByRole('button', { name: 'Overview', exact: true }).click()

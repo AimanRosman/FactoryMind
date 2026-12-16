@@ -27,6 +27,7 @@ const machines = [
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(error: Error) { console.error('FactoryMind scene view failed:', error) }
   render() { return this.state.failed ? <div className="scene-fallback"><Box size={36}/><h3>The 3D scene couldn’t load</h3><p>Refresh the page to try again.<br/>Use a browser with WebGL enabled. Simulation controls remain available.</p></div> : this.props.children }
 }
 

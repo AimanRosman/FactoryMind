@@ -14,7 +14,8 @@
     "whatsapp:bot": "node scripts/whatsapp-group.mjs --listen",
     "test:browser": "node tests/browser-smoke.mjs",
     "dev:demo": "vite --mode hosted --host 127.0.0.1",
-    "build:demo": "tsc -b && vite build --mode hosted"
+    "build:demo": "tsc -b && vite build --mode hosted",
+    "test:graphics": "node tests/graphics-recovery.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
