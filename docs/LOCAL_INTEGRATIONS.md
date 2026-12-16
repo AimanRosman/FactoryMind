@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://localhost:3000** in a browser with WebGL and hardware acceleration enabled. Vite binds to `0.0.0.0`; its configured development port is 3000.
+Open **http://localhost:3000** in a browser. Vite binds to `0.0.0.0`; its configured development port is 3000.
 
 To generate reports through OpenAI, copy `.env.example` to `.env.local`, set `OPENAI_API_KEY`, and start the server. The key stays on the local server. Report badges show **OpenAI report** or **Local simulation report**.
 
@@ -202,6 +202,6 @@ The app uses React 19, TypeScript, Vite, Three.js, React Three Fiber, Drei, and 
 - All readings, connectivity indicators, inspection accuracy, and line-control events come from the simulation. Enabling OpenAI generates incident text from that telemetry.
 - The session starts with sample shift totals. Reload or Reset clears the current simulation and unfinished captures. The activity log retains the latest 80 events and the chart retains up to 61 one-second samples. Completed reports persist on the local server.
 - The fault workflow demonstrates a control sequence and cannot establish physical safety. Any future hardware integration must use validated commands and real device acknowledgments before claiming that equipment stopped or restarted.
-- The current 3D view needs WebGL. It constructs meshes locally and makes no splat-model downloads. Rendering quality and performance depend on the browser and GPU. A rendering failure shows a fallback while simulation controls remain available.
+- The 3D view builds its models locally without splat downloads. When WebGL 2 is unavailable, a CPU renderer draws those same models to a canvas. Camera controls, station selection, component inspection and simulation continue to work. Software rendering uses simpler lighting and limits the frame rate.
 - Production totals are synthetic counter logic, not counts derived from product arrival in a bin. The shared clock keeps elapsed time aligned; it does not turn the demo into a product-tracking or throughput-validation system.
 - CSS transitions respect reduced-motion preferences. Inspector motion and automatic camera rotation start off and require explicit activation; requested rotation remains available even with reduced motion enabled. Production movement remains under the line pause and speed controls. This is not a comprehensive reduced-motion implementation or an accessibility certification.

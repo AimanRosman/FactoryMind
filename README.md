@@ -51,7 +51,7 @@ npm ci
 npm run dev
 ~~~
 
-Open the local URL printed by Vite (port 3000 by default). Use a browser with WebGL and hardware acceleration. If that port is occupied:
+Open the local URL printed by Vite (port 3000 by default). WebGL 2 is optional. The viewer also runs in software. If that port is occupied:
 
 ~~~bash
 npm run dev -- --host 127.0.0.1 --port 4318 --strictPort
@@ -161,14 +161,15 @@ npm run build:demo
 
 With a server running, `npm run test:browser` exercises the simulator and scene. Set `PREVIEW_URL` for a non-default URL and `CHROMIUM_PATH` to your installed Chromium executable; the script uses system Chromium when available, otherwise Playwright’s installed Chromium (`npx playwright install chromium`). Browser screenshots go to ignored `test-results/`.
 
-With a server running, `npm run test:graphics` checks graphics context loss/restoration, a failed startup followed by compatibility retry, and preservation of simulation state. It uses the same `PREVIEW_URL` and `CHROMIUM_PATH` options.
+With a server running, `npm run test:graphics` checks graphics recovery, interactive software 3D with WebGL disabled, and the component inspector. It uses the same `PREVIEW_URL` and `CHROMIUM_PATH` options.
 
 ## Scope and limits
 
 - This is an operator-workflow prototype, not a safety system, calibrated digital twin, CAD tool, or production controller.
 - Counters, inspection yield, throughput and acknowledgments are simulated and do not establish measured performance.
 - Cause suggestions are hypotheses until an engineer records a diagnosis. AI reporting does not approve restart.
-- 3D rendering needs WebGL 2. If startup fails, use **Retry in compatibility mode** for lower resolution, no antialiasing and no shadows. Technical details show the actual error. A lost graphics context shows a recovery overlay; simulation and reports remain available. If WebGL 2 is disabled, enable graphics acceleration in the browser’s System settings and relaunch it.
+- FactoryMind uses WebGL 2 when available. If the browser refuses a graphics context, the same Three.js models render on the CPU with simplified lighting and no cast shadows. You can still orbit, zoom, select stations and inspect all 15 components. Software rendering limits pixel count and frame rate to reduce CPU load.
+- If WebGL loses its context during a session, the viewer waits up to six seconds for it to return. Choose **Use software 3D** to switch immediately. The simulation keeps its state.
 - Real telemetry/MQTT, validated hardware commands, acknowledgments, offline handling and a shared multi-user backend are future work.
 
 For product and visual context, see [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md). The 15 active components are procedural meshes. Original Gaussian-splat conversions remain archived in `public/models/`; the current interface does not load them. See [the archive and conversion notes](docs/LOCAL_INTEGRATIONS.md#original-asset-archive) for source-asset tooling.

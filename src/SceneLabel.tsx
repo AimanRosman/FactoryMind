@@ -12,7 +12,8 @@ export interface SceneLabelProps {
 
 /** A renderer-owned label: no separate React roots or DOM portals to tear down. */
 export function SceneLabel({ position, text, color = '#78c59f', active = false, compactText }: SceneLabelProps) {
-  const compact = useThree(state => state.size.width < 500)
+  const width = useThree(state => state.size.width)
+  const compact = width < 500
   const displayedText = compact && compactText ? compactText : text
   const label = useMemo(() => {
     const canvas = document.createElement('canvas')
@@ -52,7 +53,8 @@ export function SceneLabel({ position, text, color = '#78c59f', active = false, 
 
   useEffect(() => () => label?.texture.dispose(), [label])
   if (!label) return null
-  const height = compact && compactText ? 0.46 : 0.42
+  // The camera backs away on narrow screens. Keep the short station tags legible.
+  const height = compact && compactText ? Math.min(1.25, 300 / Math.max(1, width)) : 0.46
   return <sprite position={position} scale={[height * label.aspect, height, 1]} renderOrder={1000} raycast={() => {}}>
     <spriteMaterial map={label.texture} transparent depthTest={false} depthWrite={false} toneMapped={false} />
   </sprite>

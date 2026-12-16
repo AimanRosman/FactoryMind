@@ -6,6 +6,7 @@ import { FactoryModel, modelCatalog } from './FactoryModels'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { sortingGate, sortingGateDeployment } from './sortingGate'
+import { SoftwareRenderer } from './SoftwareRenderer'
 import { SceneRecovery } from './SceneRecovery'
 
 export type MachineId = 'motor' | 'inspection' | 'sorting'
@@ -229,13 +230,13 @@ function CameraRig({ view, resetKey, assetIndex, autoRotate }: Pick<FactoryScene
     const { width, height } = sizeRef.current
     const fit = Math.max(1, (inspector ? 1 : 1.5) / (width / height))
     lastFit.current = fit
-    const target = new THREE.Vector3(0, 0.5, 0)
+    const target = new THREE.Vector3(0.05, 0.1, 0.35)
     if (inspector) {
       const object = scene.getObjectByName('inspected-model')
       if (object) new THREE.Box3().setFromObject(object).getCenter(target)
       camera.position.copy(target).add(new THREE.Vector3(4.1, 3.1, 5.7).multiplyScalar(fit))
     } else {
-      const position = view === 'top' ? [0, 16.5, 0.01] : [9, 7.3, 10.7]
+      const position = view === 'top' ? [0, 16.5, 0.01] : [7.5, 6.5, 12.85]
       camera.position.set(position[0] * fit, position[1] * fit, position[2] * fit)
     }
     camera.up.set(0, 1, 0)
@@ -264,6 +265,9 @@ function Scene({ onReady, ...props }: FactorySceneProps & { onReady: () => void 
   const ready = useRef(false)
   const gl = useThree(state => state.gl)
   useEffect(() => {
+    if (gl instanceof SoftwareRenderer) gl.updateMotion(props.running)
+  }, [gl, props.running, props.selected, props.fault, props.showLabels, props.assetIndex])
+  useEffect(() => {
     gl.domElement.setAttribute('role', 'img')
     gl.domElement.setAttribute('aria-label', inspector ? `Interactive 3D model: ${modelCatalog[props.assetIndex!].name}` : 'Interactive 3D production line with motor, inspection and sorting stations')
   }, [gl, inspector, props.assetIndex])
@@ -280,13 +284,31 @@ function Scene({ onReady, ...props }: FactorySceneProps & { onReady: () => void 
   </>
 }
 
-function SceneCanvas({ compatible, ...props }: FactorySceneProps & { compatible: boolean }) {
+// Request the actual canvas context. A browser can expose WebGL APIs while
+// refusing to create a context, even with antialiasing disabled.
+function createRenderer({ canvas }: { canvas: unknown }, software: boolean) {
+  if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Expected a browser canvas.')
+  if (!software) {
+    let context: WebGL2RenderingContext | null = null
+    try {
+      context = canvas.getContext('webgl2', { alpha: true, antialias: true })
+        ?? canvas.getContext('webgl2', { alpha: true, antialias: false })
+    } catch {
+      // Managed browsers may throw instead of returning null.
+    }
+    if (context) return new THREE.WebGLRenderer({ canvas, context, alpha: true })
+  }
+  return new SoftwareRenderer(canvas)
+}
+
+function SceneCanvas({ forceSoftware, ...props }: FactorySceneProps & { forceSoftware: boolean }) {
   const [readyKey, setReadyKey] = useState<string | number | null>(null)
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)
   const [contextLost, setContextLost] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+  const [software, setSoftware] = useState(forceSoftware)
+  const [renderer, setRenderer] = useState<'software' | 'webgl'>()
   useEffect(() => {
-    if (!canvas) return
+    if (!canvas || renderer !== 'webgl') return
     const lost = (event: Event) => { event.preventDefault(); setContextLost(true) }
     const restored = () => setContextLost(false)
     canvas.addEventListener('webglcontextlost', lost)
@@ -295,24 +317,40 @@ function SceneCanvas({ compatible, ...props }: FactorySceneProps & { compatible:
       canvas.removeEventListener('webglcontextlost', lost)
       canvas.removeEventListener('webglcontextrestored', restored)
     }
-  }, [canvas])
+  }, [canvas, renderer])
+  function switchToSoftware() {
+    setContextLost(false)
+    setReadyKey(null)
+    setSoftware(true)
+  }
+  useEffect(() => {
+    if (!contextLost) return
+    const timeout = window.setTimeout(switchToSoftware, 6000)
+    return () => window.clearTimeout(timeout)
+  }, [contextLost])
   useEffect(() => () => { document.body.style.cursor = 'auto' }, [])
   const inspector = props.assetIndex !== undefined && props.assetIndex !== null
   const sceneKey = inspector ? props.assetIndex! : 'assembly'
-  return <div data-models-ready={!contextLost && readyKey === sceneKey} data-model-index={sceneKey} style={{ width: '100%', height: '100%', position: 'relative' }}>
-    <Canvas key={attempt} shadows={!compatible && attempt === 0} dpr={compatible || attempt > 0 ? 1 : [1, 1.5]} camera={{ position: [9, 7.3, 10.7], fov: 38, near: 0.1, far: 100 }}
-      gl={{ antialias: !compatible && attempt === 0, alpha: true, powerPreference: 'default' }} style={{ width: '100%', height: '100%', touchAction: 'none' }}
-      fallback={<div style={{ padding: 32, color: '#c4ceca' }}>The 3D preview requires a browser with WebGL enabled.</div>}
-      onCreated={({ gl }) => { setCanvas(gl.domElement); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.12 }}>
+  return <div data-renderer={renderer} data-models-ready={!contextLost && readyKey === sceneKey} data-model-index={sceneKey} style={{ width: '100%', height: '100%', position: 'relative' }}>
+    <Canvas key={String(software)} shadows={!software} dpr={[1, 1.5]} camera={{ position: [7.5, 6.5, 12.85], fov: 38, near: 0.1, far: 100 }}
+      gl={defaults => createRenderer(defaults, software)} style={{ width: '100%', height: '100%', touchAction: 'none' }}
+      onCreated={({ gl }) => {
+        setCanvas(gl.domElement)
+        setRenderer(gl instanceof SoftwareRenderer ? 'software' : 'webgl')
+        if (gl instanceof THREE.WebGLRenderer) {
+          gl.toneMapping = THREE.ACESFilmicToneMapping
+          gl.toneMappingExposure = 1.12
+        }
+      }}>
       <Suspense fallback={null}><Scene key={sceneKey} {...props} onReady={() => setReadyKey(sceneKey)} /></Suspense>
     </Canvas>
     {contextLost && <div className="scene-context-recovery" role="status">
       <strong>3D rendering paused</strong><p>Waiting for the browser to restore its graphics connection.</p>
-      <button className="button" type="button" onClick={() => { setContextLost(false); setReadyKey(null); setAttempt(value => value + 1) }}>Retry 3D</button>
+      <button className="button" type="button" onClick={switchToSoftware}>Use software 3D</button>
     </div>}
   </div>
 }
 
 export default function FactoryScene(props: FactorySceneProps) {
-  return <SceneRecovery>{compatible => <SceneCanvas {...props} compatible={compatible} />}</SceneRecovery>
+  return <SceneRecovery>{forceSoftware => <SceneCanvas {...props} forceSoftware={forceSoftware} />}</SceneRecovery>
 }
